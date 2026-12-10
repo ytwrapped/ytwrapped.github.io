@@ -1,0 +1,22 @@
+# Секреты и локальные данные
+backend/.env
+backend/data/
+backend/logs/
+backend/backups/
+backend/.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# SQLite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

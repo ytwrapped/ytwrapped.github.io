@@ -1,0 +1,36 @@
+# Caddy 2 — пример для api.example.com
+# Замени api.example.com на свой домен и перезагрузи Caddy: systemctl reload caddy
+#
+# Frontend живёт на GitHub Pages (example.com), Caddy обслуживает только backend
+# и админку. HTTPS-сертификат Caddy выпускает автоматически.
+
+api.example.com {
+	encode zstd gzip
+
+	# Единые заголовки безопасности. CSP для /admin добавляет сам FastAPI.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		-Server
+	}
+
+	# Логи Caddy. Ротацию делает logrotate или сам Caddy.
+	log {
+		output file /var/log/caddy/recap-api.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+		format json
+	}
+
+	# Один uvicorn-воркер: очередь и rate limit живут в памяти процесса.
+	reverse_proxy 127.0.0.1:8000
+}
+
+# Если нужен редирект с www на основной домен frontend, добавь отдельный блок:
+# www.example.com {
+# 	redir https://example.com{uri} permanent
+# }

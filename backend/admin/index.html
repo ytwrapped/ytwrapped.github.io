@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Wrapped — админка</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Crect width='28' height='20' rx='5' fill='%23ff0033'/%3E%3Cpath d='M11.2 14.3 18.5 10l-7.3-4.3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+
+<div id="login" class="login">
+  <form id="login-form" autocomplete="off">
+    <div class="login-brand"><span class="yt"></span><b>YouTube Wrapped</b></div>
+    <h1>Вход в админку</h1>
+    <p class="muted">Панель управления сервисом итогов 2026 года.</p>
+    <label for="password">Пароль</label>
+    <input id="password" type="password" required autofocus autocomplete="current-password">
+    <button class="btn primary" type="submit" id="login-btn">Войти</button>
+    <p id="login-error" class="error" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <aside class="side">
+    <div class="brand"><span class="yt"></span><span>Wrapped<br><small>admin 2026</small></span></div>
+    <nav id="nav">
+      <button data-view="overview" class="on">Обзор</button>
+      <button data-view="recaps">Рекапы</button>
+      <button data-view="youtube">YouTube API</button>
+      <button data-view="server">Сервер</button>
+      <button data-view="cache">Кэш и данные</button>
+      <button data-view="events">Журнал событий</button>
+      <button data-view="settings">Настройки</button>
+    </nav>
+    <div class="side-foot">
+      <span class="dot" id="side-dot"></span><span id="side-status">Проверка…</span>
+      <button class="link" id="logout">Выйти</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="title">Обзор</h1>
+        <p id="subtitle" class="muted">Сводка по сохранённым итогам</p>
+      </div>
+      <div class="top-actions">
+        <span id="updated" class="muted small"></span>
+        <button class="btn" id="refresh">Обновить</button>
+      </div>
+    </header>
+
+    <div id="notice" class="notice" hidden></div>
+
+    <section id="view-overview" class="view">
+      <div id="overview-kpi" class="kpi"></div>
+      <div class="grid2">
+        <div class="card"><h2>Создание рекапов</h2><div id="chart-recaps"></div></div>
+        <div class="card"><h2>Открытия рекапов</h2><div id="chart-opens"></div></div>
+      </div>
+      <div class="grid3">
+        <div class="card"><h2>Использование CSV</h2><div id="chart-csv"></div></div>
+        <div class="card"><h2>Попадания в кэш</h2><div id="chart-cache"></div></div>
+        <div class="card"><h2>Расход квоты</h2><div id="chart-quota"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Последние события</h2><button class="link" data-go="events">Весь журнал</button></div>
+        <div id="overview-events"></div>
+      </div>
+    </section>
+
+    <section id="view-recaps" class="view" hidden>
+      <div class="filters">
+        <input id="rc-q" placeholder="Поиск по названию или хэндлу" autocomplete="off">
+        <select id="rc-status"><option value="">Все статусы</option><option value="ready">Готов</option><option value="stale">Устарел</option><option value="error">Ошибка</option></select>
+        <select id="rc-csv"><option value="">CSV: все</option><option value="yes">С CSV</option><option value="no">Без CSV</option></select>
+        <select id="rc-vis"><option value="">Видимость: все</option><option value="public">Публичные</option><option value="hidden">Скрытые</option></select>
+        <input id="rc-from" type="date" title="Создан с">
+        <input id="rc-to" type="date" title="Создан по">
+        <select id="rc-size"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
+      </div>
+      <div class="card table-card">
+        <div class="card-head"><h2>Сохранённые рекапы</h2><span id="rc-total" class="muted small"></span></div>
+        <div class="table-wrap"><table id="rc-table">
+          <thead><tr><th>Канал</th><th>Создан</th><th>Обновлён</th><th>Открыт</th><th>CSV</th><th>Открытий</th><th>Размер</th><th>Статус</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="pager"><button class="btn" id="rc-prev">Назад</button><span id="rc-page" class="muted"></span><button class="btn" id="rc-next">Вперёд</button></div>
+      </div>
+    </section>
+
+    <section id="view-youtube" class="view" hidden>
+      <div id="yt-kpi" class="kpi"></div>
+      <div class="card"><h2>Расход квоты по дням</h2><div id="yt-chart"></div></div>
+      <div class="card">
+        <div class="card-head"><h2>Запросы по методам</h2><span class="muted small" id="yt-note"></span></div>
+        <div class="table-wrap"><table id="yt-table"><thead><tr><th>Метод</th><th>Запросы</th><th>Единицы квоты</th><th>Ошибки</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="view-server" class="view" hidden>
+      <div id="sv-kpi" class="kpi"></div>
+      <div class="grid2">
+        <div class="card"><h2>Ресурсы</h2><div id="sv-bars"></div></div>
+        <div class="card"><h2>Очередь и генерации</h2><div id="sv-queue"></div></div>
+      </div>
+      <div class="card"><h2>Служебные размеры</h2><div id="sv-sizes" class="kv"></div></div>
+    </section>
+
+    <section id="view-cache" class="view" hidden>
+      <div id="ch-kpi" class="kpi"></div>
+      <div class="card">
+        <div class="card-head"><h2>Действия</h2><span class="muted small">Опасные операции требуют подтверждения</span></div>
+        <div class="row-actions">
+          <button class="btn" id="ch-cleanup">Очистить устаревший кэш</button>
+          <button class="btn" id="ch-backup">Создать резервную копию</button>
+        </div>
+        <div id="ch-info" class="kv"></div>
+      </div>
+      <div class="card"><h2>Резервные копии</h2><div id="ch-backups"></div></div>
+    </section>
+
+    <section id="view-events" class="view" hidden>
+      <div class="filters">
+        <select id="ev-type"><option value="">Все события</option></select>
+        <select id="ev-level"><option value="">Все уровни</option><option value="info">Info</option><option value="warn">Warn</option><option value="error">Error</option></select>
+        <input id="ev-q" placeholder="Канал, хэндл или тип" autocomplete="off">
+        <input id="ev-from" type="date" title="С даты">
+        <input id="ev-to" type="date" title="По дату">
+      </div>
+      <div class="card table-card">
+        <div class="card-head"><h2>Журнал</h2><span id="ev-total" class="muted small"></span></div>
+        <div class="table-wrap"><table id="ev-table"><thead><tr><th>Время</th><th>Уровень</th><th>Событие</th><th>Канал</th><th>Детали</th></tr></thead><tbody></tbody></table></div>
+        <div class="pager"><button class="btn" id="ev-prev">Назад</button><span id="ev-page" class="muted"></span><button class="btn" id="ev-next">Вперёд</button></div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <form id="settings-form" class="card settings">
+        <div class="card-head"><h2>Настройки сервиса</h2><button class="btn primary" type="submit">Сохранить</button></div>
+        <div id="settings-fields"></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-panel">
+    <div class="drawer-head"><h2 id="drawer-title">Рекап</h2><button class="icon" id="drawer-close" aria-label="Закрыть">×</button></div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <h2 id="modal-title">Подтверждение</h2>
+    <p id="modal-text" class="muted"></p>
+    <div id="modal-extra"></div>
+    <div class="modal-actions"><button class="btn" id="modal-cancel">Отмена</button><button class="btn danger" id="modal-ok">Подтвердить</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="./admin.js"></script>
+</body>
+</html>

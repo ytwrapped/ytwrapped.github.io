@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YouTube Wrapped</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Crect width='28' height='20' rx='5' fill='%23ff0033'/%3E%3Cpath d='M11.2 14.3 18.5 10l-7.3-4.3z' fill='%23fff'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--red:#ff0033;--t2:#ffffffb8;--accent:#ff0033}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:#0f0f0f;color:#fff;font:400 16px/1.4 Roboto,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(50% 40% at 85% 100%,#ff003340,transparent 70%)}
+button,select,input{font:inherit;color:inherit}button{border:0;cursor:pointer}
+:focus-visible{outline:2px solid #3ea6ff;outline-offset:2px}
+#home{position:relative;max-width:560px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 48px;min-height:100svh}
+@media(min-width:900px){#home{margin:0 auto 0 8vw}}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;letter-spacing:-.5px;margin-bottom:56px}
+.logo{width:38px;height:27px;display:block;flex:none}.logo svg{display:block;width:100%;height:100%}
+h1{font-size:clamp(40px,11vw,64px);font-weight:900;line-height:1;letter-spacing:-.04em;margin-bottom:14px}
+.sub{color:#aaa;margin-bottom:32px;max-width:40ch}
+.field{display:flex;align-items:center;background:#121212;border:1px solid #3f3f3f;border-radius:40px;padding:0 20px;height:52px;margin-bottom:12px}
+.field span{color:#aaa;margin-right:4px}
+.field input{flex:1;background:none;border:0;height:100%;outline:0;min-width:0}
+.field:focus-within{border-color:#3ea6ff}
+.drop{display:block;background:#272727;border-radius:16px;padding:16px 18px;margin-bottom:12px;cursor:pointer}
+.drop:hover{background:#3f3f3f}.drop small{display:block;color:#aaa;margin-top:2px}
+details{margin-bottom:24px;color:#aaa;font-size:14px}summary{cursor:pointer;color:#3ea6ff;margin-bottom:8px}
+ol{padding-left:20px;display:grid;gap:6px}
+.row{display:flex;gap:10px}
+.pill{height:44px;padding:0 22px;border-radius:22px;font-weight:500}
+.red{background:var(--red)}.red:hover{background:#e6002e}
+.gray{background:#272727}.gray:hover{background:#3f3f3f}
+#err{color:#ff6b6b;margin-top:16px;min-height:22px}
+.notice{background:#ff00331f;border:1px solid #ff003355;color:#ffd9df;border-radius:12px;padding:10px 14px;font-size:14px;margin:-18px 0 18px}
+.consent{display:flex;gap:9px;align-items:flex-start;color:#aaa;font-size:13px;line-height:1.35;margin:0 0 12px;cursor:pointer}
+.consent input{accent-color:var(--red);margin-top:2px;flex:none}
+.ext{color:#aaa;font-size:13px;margin:0 0 12px}
+.ext a{color:#3ea6ff}
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;height:58px;padding:0 18px 8px;background:#0f0f0f;font-size:13px;color:#bcbcbc}
+.top b{color:#fff;font-size:15px;font-weight:700;letter-spacing:-.01em}.top .sp{flex:1}
+.top::before{content:"";position:absolute;left:18px;right:18px;bottom:9px;height:2px;border-radius:2px;background:#ffffff1f}
+.top::after{content:"";position:absolute;left:18px;bottom:9px;height:2px;border-radius:2px;width:var(--p,0%);max-width:calc(100% - 36px);background:var(--accent);transition:width .4s cubic-bezier(.2,.8,.2,1),background .5s,box-shadow .5s;box-shadow:0 0 10px -2px var(--accent)}
+.dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:20;display:grid;gap:9px}
+.dots button{width:8px;height:8px;border-radius:50%;background:#ffffff55;padding:0;transition:.3s}
+.dots button.on{background:#fff;transform:scale(1.5)}
+.pg{position:relative;overflow:hidden;min-height:100svh;display:flex;align-items:center;padding:calc(58px + 4.5svh) 24px 5svh;background:linear-gradient(157deg,var(--bg) 0%,var(--bg2) 100%)}
+.pg::before{content:"";position:absolute;width:62vmin;height:62vmin;border-radius:50%;background:#ffffff14;right:-14vmin;bottom:-20vmin}
+.pg::after{content:"";position:absolute;width:24vmin;height:24vmin;border-radius:32%;background:#00000024;left:-7vmin;top:16vmin;transform:rotate(20deg)}
+.pg:nth-of-type(even)::before{right:auto;left:-16vmin}.pg:nth-of-type(even)::after{left:auto;right:-6vmin}
+.w{position:relative;z-index:1;width:100%;max-width:1100px;margin:0 auto}
+.kick{display:inline-block;background:#ffffff26;border-radius:8px;padding:4px 12px;font-weight:500;font-size:13px;margin-bottom:12px}
+.ph h2{font-size:clamp(34px,5.6vw,76px);font-weight:900;letter-spacing:-.045em;line-height:1;margin-bottom:26px}
+.a{opacity:0;transform:translateY(34px)}
+.in .a{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*80ms + 100ms),transform .7s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*80ms + 100ms)}
+.card,.tile{background:#00000042;border-radius:20px;padding:20px;min-width:0}
+.tile{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.tile small{color:var(--t2);font-size:15px;overflow-wrap:anywhere}
+.tile.hl{background:#fff;color:#111}.tile.hl small{color:#111b}
+.fit{display:block;white-space:nowrap;overflow:hidden;font-weight:900;letter-spacing:-.04em;line-height:1.1}
+.lab{font-weight:500;margin-bottom:12px;overflow-wrap:anywhere}
+.chip{display:inline-block;background:#ffffff2e;border-radius:8px;padding:3px 10px;font-weight:500;font-size:13px}
+.vc{display:block;min-width:0}
+.tc{position:relative;border-radius:14px;overflow:hidden;background:#272727}
+.tc img,.nt{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .3s}
+.nt{display:grid;place-items:center;font-size:34px}
+.vc:hover .tc img{transform:scale(1.04)}
+.dur{position:absolute;right:8px;bottom:8px;background:#000000d9;border-radius:5px;padding:1px 6px;font-size:12px;font-weight:500}
+.tl{font-weight:500;font-size:17px;line-height:1.3;margin-top:12px;overflow-wrap:anywhere}
+.mt{color:var(--t2);font-size:14px;margin-top:3px}
+.who{display:flex;align-items:center;gap:14px;margin-bottom:6px}.who b{font-size:22px;display:block;overflow-wrap:anywhere}.who span{color:var(--t2)}
+.av{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#272727;display:grid;place-items:center;font-weight:900;font-size:30px;border:3px solid #fff;flex:none}
+.h1{font-size:clamp(46px,8.6vw,128px);font-weight:900;letter-spacing:-.05em;line-height:.92;margin:22px 0 0}
+.lead{font-size:clamp(17px,2vw,22px);color:var(--t2);margin-top:26px}
+.stk{position:absolute;right:6vw;top:50%;width:clamp(150px,27vw,380px);transform:translateY(-50%) rotate(-8deg) scale(.6);opacity:0;filter:drop-shadow(0 24px 30px #0006)}
+.in .stk{opacity:1;transform:translateY(-50%) rotate(-8deg);transition:.9s cubic-bezier(.3,1.4,.5,1) .3s}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tw{position:relative;margin:30px 8px 0;height:30px}
+.tr{position:absolute;top:9px;left:0;right:0;height:3px;background:#ffffff40;border-radius:2px}
+.sg{position:absolute;top:9px;height:3px;left:var(--l);width:var(--w);background:#fff;transform:scaleX(0);transform-origin:left}
+.in .sg{transform:none;transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .6s}
+.dot{position:absolute;top:3px;width:15px;height:15px;border-radius:50%;background:#fff;left:var(--l);transform:translateX(-50%) scale(0)}
+.in .dot{transform:translateX(-50%) scale(1);transition:transform .5s cubic-bezier(.3,1.6,.5,1) var(--dl)}
+.mon{display:flex;justify-content:space-between;margin:12px 8px 0;color:var(--t2);font-size:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cal{display:grid;grid-template-columns:26px 1fr;gap:6px}
+.dl{display:grid;grid-template-rows:repeat(7,1fr);font-size:11px;line-height:1;color:var(--t2);padding-top:20px}
+.ml{position:relative;height:20px;font-size:11px;line-height:1;color:var(--t2)}.ml span{position:absolute;top:4px}
+.cg{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px}
+.c{aspect-ratio:1;border-radius:3px;background:#ffffff1a;transition:transform .15s,box-shadow .15s}
+.c.e{visibility:hidden}.c.v{background:#ff0033;box-shadow:0 0 10px #ff003388}.c.v2{background:#ff6a80}
+.in .c{animation:pop .5s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(var(--k)*16ms)}
+@keyframes pop{from{transform:scale(0)}}
+.c.v:hover{transform:translateY(-8px) scale(1.3)!important;box-shadow:0 8px 0 #7a0016,0 0 22px #f03;position:relative;z-index:3}
+.tip{position:fixed;z-index:30;background:#000000e6;border:1px solid #ffffff26;border-radius:10px;padding:6px 10px;font-size:13px;pointer-events:none;display:none;max-width:260px;white-space:pre-line}
+.cs{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:16px;color:#ddd}.cs b{color:#fff}
+.g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:110px;margin:16px 0 26px}
+.bars div{flex:1;height:var(--h);background:#ffffff40;border-radius:8px 8px 3px 3px;position:relative;transform:scaleY(0);transform-origin:bottom}
+.bars div.hi{background:#fff}
+.in .bars div{transform:none;transition:transform .9s cubic-bezier(.2,.8,.2,1) calc(var(--k)*70ms + 500ms)}
+.bars span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font-size:12px;color:var(--t2)}
+.pod{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:16px;align-items:end}
+.pod .card{position:relative}.pod .p1{background:#fff;color:#111}.pod .p1 .mt{color:#111b}.pod .p1 .rb,.pod .p1 .dur{color:#fff;background:#111}
+.rb{position:absolute;top:26px;left:26px;z-index:2;background:#0f0f0f;border-radius:8px;padding:0 10px;font-weight:900;font-size:20px}
+.lst{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:16px}
+.rw{display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:12px;background:#00000038;font-size:14px;min-width:0}
+.rw b{min-width:28px}.rw .x{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw em{font-style:normal;color:var(--t2)}
+.wc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 26px;padding:10px 0}
+.wc span{font-weight:900;letter-spacing:-.03em;line-height:1.05;opacity:0;transform:scale(.3);overflow-wrap:anywhere}
+.in .wc span{opacity:1;transform:none;transition:opacity .5s,transform .7s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(var(--k)*80ms + 250ms)}
+.dn{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dn .card{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.dn svg{width:min(190px,100%);flex:none;transform:rotate(-90deg)}
+.arc{fill:none;stroke-width:6;stroke-dasharray:0 100;transition:stroke-dasharray 1.3s cubic-bezier(.2,.8,.2,1) .4s}
+.in .arc{stroke-dasharray:var(--p) 100}
+.lg{display:grid;gap:6px;flex:1;min-width:130px}.lg div{display:flex;gap:8px;align-items:center;font-size:14px}.lg i{width:12px;height:12px;border-radius:4px;flex:none}.lg>b{margin:0 0 4px;font-size:16px}.lg b{margin-left:auto}
+.tb{display:grid;gap:12px}
+.tb .r{display:grid;grid-template-columns:minmax(120px,220px) 1fr 54px;gap:14px;align-items:center}
+.tb .r>span:first-child{overflow-wrap:anywhere}
+.tk{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden}
+.tk i{display:block;height:100%;width:var(--p);background:#fff;border-radius:7px;transform:scaleX(0);transform-origin:left}
+.in .tk i{transform:none;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--k)*100ms + 400ms)}
+.tb b{text-align:right}
+.sc{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:stretch}
+.ln{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.in .ln{stroke-dashoffset:0;transition:stroke-dashoffset 2s cubic-bezier(.3,.7,.3,1) .4s}
+.ar{fill:url(#ag);opacity:0}.in .ar{opacity:1;transition:opacity 1s 1.4s}
+.ms{display:grid;gap:8px;margin-top:12px}.ms div{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-radius:12px;background:#00000038;font-size:14px}
+.ppl{display:grid;gap:10px}
+.pp{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:#00000042;min-width:0}
+.pp img,.pp .pa{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#272727;display:grid;place-items:center;font-weight:900;flex:none}
+.pp .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}.pp .n{font-weight:900;font-size:20px;text-align:right}.pp .rk{font-weight:900;min-width:24px;opacity:.8}
+.ach{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.ach .card{display:flex;gap:16px;align-items:center}
+.md:not(.noin){transform:scale(.55);opacity:0}
+.in .md:not(.noin){transform:none;opacity:1;transition:transform .55s cubic-bezier(.3,1.5,.5,1) calc(var(--i,0)*90ms + 220ms),opacity .45s calc(var(--i,0)*90ms + 220ms)}
+.ach b{display:block;font-size:19px;overflow-wrap:anywhere}.ach p{color:var(--t2);font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.ty{display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,50px);align-items:center}
+.ty .md{--s:clamp(126px,16vw,200px)}
+.ty h3{font-size:clamp(34px,6vw,80px);font-weight:900;letter-spacing:-.045em;line-height:1;overflow-wrap:anywhere}
+.ty p{margin:14px 0;font-size:clamp(16px,1.8vw,21px);color:var(--t2);max-width:48ch}
+.ty .chip{margin:0 6px 6px 0}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.rec .card{display:grid;gap:8px;align-content:start}
+.rec .fit{margin-top:6px}
+.fc{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.sl{width:100%;accent-color:#fff;margin:10px 0}
+.fb{display:flex;align-items:flex-end;gap:14px;height:150px;margin-top:8px}
+.fb div{flex:1;background:#ffffff4d;border-radius:8px 8px 3px 3px;height:var(--h);transition:height .5s cubic-bezier(.2,.8,.2,1);position:relative}
+.fb div:last-child{background:#fff}
+.fb span{position:absolute;top:100%;left:0;right:0;text-align:center;font-size:12px;color:var(--t2);margin-top:6px}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+#pc{display:block;margin:0 auto;max-width:100%;max-height:72svh;width:auto;height:auto;border-radius:18px;box-shadow:0 20px 70px #0008}
+.ctl{display:grid;gap:8px;background:#00000042;border-radius:20px;padding:18px}
+.ctl h3{font-size:13px;font-weight:500;color:var(--t2);margin-top:6px}
+.fm,.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sw{grid-template-columns:repeat(6,1fr)}
+.fm button{background:#ffffff1f;border-radius:12px;padding:10px 4px;font-size:12px;display:grid;justify-items:center;gap:6px;border:2px solid transparent}
+.fm i{border:2px solid #fff;border-radius:3px;display:block}
+.sw button{height:32px;border-radius:10px;border:2px solid transparent}
+.fm button.on,.sw button.on{border-color:#fff}
+.tg{display:flex;flex-wrap:wrap;gap:6px}.tg button{background:#ffffff1f;border-radius:16px;padding:6px 12px;font-size:13px}.tg button.on{background:#fff;color:#111}
+.ctl select,.ctl input[type=text]{width:100%;background:#ffffff1f;border:0;border-radius:10px;padding:9px 12px;outline:0}
+.ctl select option{color:#111}
+.ctl input::placeholder{color:#ffffff80}
+.ctl .pill{width:100%;height:46px;font-weight:700}.ctl .pill.red{background:#fff;color:#111}
+#ms{color:var(--t2);font-size:13px;min-height:18px}
+/* медали */
+.md{--s:78px;position:relative;width:var(--s);height:calc(var(--s)*1.15);flex:none;display:grid;place-items:center;filter:drop-shadow(0 10px 16px #0003)}
+.md .rib{position:absolute;left:50%;bottom:0;width:calc(var(--s)*.46);height:calc(var(--s)*.44);transform:translateX(-50%);background:linear-gradient(180deg,var(--m2),#00000055);clip-path:polygon(0 0,100% 0,86% 100%,50% 76%,14% 100%);filter:brightness(.82)}
+.md .disc{position:relative;width:calc(var(--s)*.92);height:calc(var(--s)*.92);border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 215deg,var(--m1),var(--m2) 34%,var(--m3) 56%,var(--m1) 80%,var(--m2));box-shadow:inset 0 2px 1px #ffffffa6,inset 0 -7px 12px #0000004d,0 0 0 1px #00000026}
+.md .disc::before{content:"";position:absolute;inset:6.5%;border-radius:50%;background:linear-gradient(160deg,#00000059,#0000001a 50%,#0000004d);box-shadow:inset 0 1px 0 #ffffff33}
+.md .disc::after{content:"";position:absolute;inset:6.5%;border-radius:50%;background:radial-gradient(58% 38% at 32% 16%,#ffffff66,transparent 62%)}
+.md svg{position:relative;z-index:1;width:calc(var(--s)*.42);height:calc(var(--s)*.42);fill:#fff;stroke:none;filter:drop-shadow(0 1px 2px #00000059)}
+.md .star{position:absolute;inset:6.5%;border-radius:50%;background:radial-gradient(45% 45% at 50% 8%,#ffffff80,transparent 70%);mix-blend-mode:screen;opacity:.55}
+/* инструкция */
+.guide{margin:0 0 14px;background:#121212;border:1px solid #ffffff14;border-radius:16px;padding:14px 16px}
+.guide summary{display:flex;align-items:center;gap:8px;color:#fff;font-weight:500;font-size:14.5px;cursor:pointer;list-style:none;margin:0}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;background:#ff00331f;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff0033'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z'/%3E%3C/svg%3E");background-size:14px;background-position:center;background-repeat:no-repeat}
+.guide summary::after{content:"раскрыть";margin-left:auto;color:#3ea6ff;font-weight:400;font-size:13px}
+.guide[open] summary::after{content:"свернуть"}
+.steps{display:grid;gap:16px;margin-top:16px}
+.step{display:grid;grid-template-columns:24px 1fr;gap:11px}
+.step .n{width:24px;height:24px;border-radius:50%;background:#ffffff1a;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;margin-top:1px}
+.step b{display:block;color:#fff;font-weight:500;font-size:14.5px;line-height:1.35;margin-bottom:3px}
+.step p{color:#a3a3a3;font-size:13.5px;line-height:1.5}
+.shot{position:relative;display:block;margin-top:11px;border-radius:12px;overflow:hidden;border:1px solid #ffffff1a;background:#0d0d0d;cursor:zoom-in;box-shadow:0 10px 30px #0006}
+.shot svg{display:block;width:100%;height:auto}
+.shot::after{content:"увеличить";position:absolute;right:8px;bottom:8px;background:#000000b3;border-radius:6px;padding:2px 7px;font-size:10.5px;color:#ddd;opacity:0;transition:.2s}
+.shot:hover::after{opacity:1}
+.guide .hint{color:#8f8f8f;font-size:13px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff14}
+#lb{position:fixed;inset:0;z-index:60;background:#000000f0;display:none;place-items:center;padding:20px;cursor:zoom-out;overflow:auto}
+#lb.on{display:grid}
+#lb svg{width:min(1150px,100%);height:auto;border-radius:14px;box-shadow:0 30px 80px #000}
+@media(max-width:900px){.fin,.sc,.ty{grid-template-columns:1fr}.dots{display:none}.fin{gap:16px}}
+@media(max-width:760px){.pg{padding:calc(58px + 3svh) 16px 4svh}.top .tt{display:none}.two,.pod,.lst,.fc{grid-template-columns:1fr}.pod{align-items:stretch}.tb .r{grid-template-columns:1fr 46px}.tb .r>span:first-child{font-size:14px}.tb .tk{grid-column:1/-1;grid-row:2}.stk{opacity:.0!important}.g3{grid-template-columns:1fr}.g5{grid-template-columns:1fr 1fr}.ach{grid-template-columns:1fr}.rec{grid-template-columns:1fr}.h1{font-size:clamp(40px,13vw,58px)}.ph h2{font-size:clamp(30px,8.4vw,42px)}.md{--s:66px}.ty .md{--s:96px}.ty{gap:14px}.wc{gap:2px 14px}.card,.tile{border-radius:16px}.dl{font-size:9px}.cs{gap:6px 14px;font-size:14px}.fin{gap:14px}#pc{max-height:62svh}.ctl{padding:14px;gap:7px}.ctl h3{font-size:12px}.bars{height:92px}.stk{display:none}.shot::after{display:none}.guide{padding:12px 14px}}
+@media(max-width:460px){.ppl{gap:8px}.pp{gap:10px;padding:10px 12px}.pp img,.pp .pa{width:40px;height:40px}.pp .rk{min-width:20px;font-size:13px}.pp .nm{font-size:14px;line-height:1.2;overflow-wrap:break-word}.pp .n{font-size:16px;white-space:nowrap}.pp .n small{font-size:11px!important}.ml{font-size:10px}.ml span:nth-child(even){display:none}}
+@media(max-height:760px) and (min-width:761px){.pg{padding:calc(58px + 1.5svh) 24px 2.5svh}.ph h2{font-size:clamp(30px,4.4vw,56px);margin-bottom:18px}.tile{padding:16px}.h1{font-size:clamp(40px,7vw,86px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.a,.wc span,.bars div,.sg,.dot,.md,.tk i{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.6" fill="#FF0000"/><path fill="#fff" d="M11.2 14.3 18.5 10l-7.3-4.3v8.6Z"/></svg></span>YouTube Wrapped</div>
+  <h1>Твой год на YouTube</h1>
+  <p class="sub">Введи хэндл канала — и сайт соберёт итоги года: цифры, лучшие ролики, ритм публикаций и достижения.</p>
+  <p id="notice" class="notice" hidden></p>
+  <div class="field"><span>@</span><input id="h" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Хэндл канала"></div>
+  <label class="drop"><input type="file" id="f" accept=".csv,.zip" multiple hidden><b>Добавить данные из Studio</b><small id="fn">CSV или ZIP, можно несколько файлов — добавит часы просмотра и подписчиков за год</small></label>
+  <label class="consent" id="consent" hidden><input type="checkbox" id="cok"> <span>Сохранить часы и подписчиков в расширенной версии. В публичный рекап они не попадут.</span></label>
+  <p id="ext" class="ext" hidden></p>
+          <details class="guide">
+    <summary>Как скачать данные из Studio</summary>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><b>Открой YouTube Studio → «Инсайты»</b><p>В левом меню нажми «Инсайты» — откроется статистика канала. В некоторых аккаунтах этот раздел называется «Аналитика».</p>
+        <a class="shot" data-lb><svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="Roboto,Arial" role="img" aria-label="Раздел Инсайты в YouTube Studio">
+          <rect width="520" height="250" fill="#0f0f0f"/>
+          <rect width="520" height="28" fill="#181818"/>
+          <g stroke="#d5d5d5" stroke-width="1.5" stroke-linecap="round"><path d="M12 10h11M12 14h11M12 18h11"/></g>
+          <rect x="33" y="6" width="27" height="19" rx="5" fill="#ff0033"/><path d="M43.5 11.5v8l6-4z" fill="#fff"/>
+          <text x="66" y="20.5" font-size="12" font-weight="700" fill="#fff">Studio</text>
+          <rect x="164" y="7" width="192" height="17" rx="8.5" fill="#242424"/>
+          <circle cx="176" cy="15.5" r="3.6" fill="none" stroke="#8a8a8a" stroke-width="1.3"/><path d="m179 18.5 2.6 2.6" stroke="#8a8a8a" stroke-width="1.3" stroke-linecap="round"/>
+          <text x="187" y="18.8" font-size="8.5" fill="#7d7d7d">Поиск на канале</text>
+          <g fill="#9a9a9a"><circle cx="404" cy="14" r="2.6"/><circle cx="413" cy="14" r="2.6"/><circle cx="422" cy="14" r="2.6"/></g>
+          <rect x="0" y="28" width="132" height="222" fill="#181818"/>
+          <g font-size="9.5" fill="#a8a8a8">
+            <g fill="none" stroke="#7d7d7d" stroke-width="1.2"><rect x="12" y="39" width="8" height="8" rx="1.5"/><rect x="12" y="65" width="8" height="8" rx="1.5"/><rect x="12" y="117" width="8" height="8" rx="1.5"/><rect x="12" y="143" width="8" height="8" rx="1.5"/><rect x="12" y="169" width="8" height="8" rx="1.5"/></g>
+            <text x="27" y="47">Главная</text>
+            <text x="27" y="73">Контент</text>
+            <text x="27" y="125">Сообщество</text>
+            <text x="27" y="151">Языки</text>
+            <text x="27" y="177">Обнаружение контента</text>
+          </g>
+          <rect x="6" y="90" width="120" height="21" rx="5" fill="#ff003321"/>
+          <rect x="6" y="90" width="2.5" height="21" rx="1.2" fill="#ff0033"/>
+          <g fill="none" stroke="#ff7a8c" stroke-width="1.2"><path d="M12 95h8M12 98h8M12 101h8"/></g>
+          <text x="27" y="104.5" font-size="9.5" font-weight="700" fill="#ff8093">Инсайты</text>
+          <rect x="2" y="86" width="128" height="29" rx="7" fill="none" stroke="#ff0033" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="120" cy="90" r="9" fill="#ff0033"/><text x="120" y="94" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+          <text x="150" y="52" font-size="13" font-weight="700" fill="#fff">Статистика канала</text>
+          <rect x="388" y="40" width="88" height="18" rx="9" fill="none" stroke="#4a4a4a"/><text x="432" y="52" font-size="8.5" fill="#cfcfcf" text-anchor="middle">Расширенный режим</text>
+          <g font-size="9" fill="#8b8b8b"><text x="150" y="73">Обзор</text><text x="196" y="73">Контент</text><text x="248" y="73">Аудитория</text><text x="310" y="73">Исследование</text></g>
+          <rect x="150" y="76" width="46" height="1.6" fill="#fff"/>
+          <rect x="150" y="86" width="354" height="136" rx="8" fill="#1b1b1b"/>
+          <text x="164" y="104" font-size="9" fill="#9a9a9a">Просмотры</text>
+          <text x="164" y="124" font-size="15" font-weight="700" fill="#fff">13,0 тыс.</text>
+          <g stroke="#2b2b2b" stroke-width="1"><path d="M170 196h326M170 168h326M170 140h326M170 112h326"/></g>
+          <path d="M172 190 196 188 214 191 232 150 252 146 270 186 292 180 312 174 334 182 356 176 378 168 400 176 424 172 448 178 470 174 490 176" fill="none" stroke="#5b6cff" stroke-width="1.8" stroke-linejoin="round"/>
+          <text x="170" y="214" font-size="7.5" fill="#666">1 янв. 2026 г.</text><text x="470" y="214" font-size="7.5" fill="#666">31 дек. 2026 г.</text>
+        </svg></a>
+      </div></div>
+      <div class="step"><div class="n">2</div><div><b>Включи «Расширенный режим»</b><p>Кнопка находится справа над графиком. В расширенном режиме появляются настройки отчёта и экспорт.</p>
+        <a class="shot" data-lb><svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="Roboto,Arial" role="img" aria-label="Кнопка Расширенный режим">
+          <rect width="520" height="250" fill="#0f0f0f"/>
+          <rect width="520" height="28" fill="#181818"/>
+          <g stroke="#d5d5d5" stroke-width="1.5" stroke-linecap="round"><path d="M12 10h11M12 14h11M12 18h11"/></g>
+          <rect x="33" y="6" width="27" height="19" rx="5" fill="#ff0033"/><path d="M43.5 11.5v8l6-4z" fill="#fff"/>
+          <text x="66" y="20.5" font-size="12" font-weight="700" fill="#fff">Studio</text>
+          <rect x="164" y="7" width="192" height="17" rx="8.5" fill="#242424"/>
+          <circle cx="176" cy="15.5" r="3.6" fill="none" stroke="#8a8a8a" stroke-width="1.3"/><path d="m179 18.5 2.6 2.6" stroke="#8a8a8a" stroke-width="1.3" stroke-linecap="round"/>
+          <text x="187" y="18.8" font-size="8.5" fill="#7d7d7d">Поиск на канале</text>
+          <g fill="#9a9a9a"><circle cx="404" cy="14" r="2.6"/><circle cx="413" cy="14" r="2.6"/><circle cx="422" cy="14" r="2.6"/></g>
+          <rect x="0" y="28" width="132" height="222" fill="#181818"/>
+          <g font-size="9.5" fill="#9a9a9a">
+            <g fill="none" stroke="#757575" stroke-width="1.2"><rect x="12" y="39" width="8" height="8" rx="1.5"/><rect x="12" y="65" width="8" height="8" rx="1.5"/><rect x="12" y="117" width="8" height="8" rx="1.5"/><rect x="12" y="143" width="8" height="8" rx="1.5"/></g>
+            <text x="27" y="47">Главная</text>
+            <text x="27" y="73">Контент</text>
+            <text x="27" y="125">Сообщество</text>
+            <text x="27" y="151">Языки</text>
+            <rect x="6" y="90" width="120" height="21" rx="5" fill="#ff003321"/>
+            <rect x="6" y="90" width="2.5" height="21" rx="1.2" fill="#ff0033"/>
+            <text x="27" y="104.5" font-size="9.5" font-weight="700" fill="#ff8093">Инсайты</text>
+          </g>
+          <text x="150" y="52" font-size="13" font-weight="700" fill="#fff">Статистика канала</text>
+          <rect x="386" y="39" width="92" height="20" rx="10" fill="#1e1e1e" stroke="#9a9a9a"/>
+          <text x="432" y="52.5" font-size="8.7" font-weight="500" fill="#fff" text-anchor="middle">Расширенный режим</text>
+          <rect x="380" y="33" width="104" height="32" rx="16" fill="none" stroke="#ff0033" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="371" cy="37" r="9" fill="#ff0033"/><text x="371" y="41" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+          <path d="m400 60 6 15 2.6-6.2 6.2-2.6z" fill="#fff" stroke="#0f0f0f" stroke-width=".9"/>
+          <g font-size="9" fill="#8b8b8b"><text x="150" y="73">Обзор</text><text x="196" y="73">Контент</text><text x="248" y="73">Аудитория</text><text x="310" y="73">Исследование</text></g>
+          <rect x="150" y="76" width="46" height="1.6" fill="#fff"/>
+          <rect x="150" y="86" width="354" height="136" rx="8" fill="#1b1b1b"/>
+          <text x="164" y="104" font-size="9" fill="#9a9a9a">Просмотры</text>
+          <text x="164" y="124" font-size="15" font-weight="700" fill="#fff">13,0 тыс.</text>
+          <g stroke="#2b2b2b" stroke-width="1"><path d="M170 196h326M170 168h326M170 140h326M170 112h326"/></g>
+          <path d="M172 190 196 188 214 191 232 150 252 146 270 186 292 180 312 174 334 182 356 176 378 168 400 176 424 172 448 178 470 174 490 176" fill="none" stroke="#5b6cff" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg></a>
+      </div></div>
+      <div class="step"><div class="n">3</div><div><b>Выбери период «2026»</b><p>Слева в блоке «Настройки» нажми на диапазон дат и выбери год — 2026. Этот период попадёт в CSV.</p>
+        <a class="shot" data-lb><svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="Roboto,Arial" role="img" aria-label="Выбор периода 2026">
+          <rect width="520" height="250" fill="#0f0f0f"/>
+          <rect width="520" height="30" fill="#181818"/>
+          <g stroke="#d5d5d5" stroke-width="1.5" stroke-linecap="round"><path d="M12 11h11M12 15h11M12 19h11"/></g>
+          <text x="34" y="19" font-size="10.5" font-weight="700" fill="#fff">Расширенный режим</text>
+          <text x="164" y="12" font-size="7.5" fill="#888">Отчёт</text><text x="164" y="23" font-size="8.5" fill="#ddd">Контент</text>
+          <rect x="196" y="9" width="78" height="14" rx="7" fill="#242424"/><text x="235" y="19" font-size="8" fill="#aaa" text-anchor="middle">Показатели: 2</text>
+          <g stroke="#aaa" stroke-width="1.3" fill="none"><rect x="470" y="10" width="9" height="9" rx="2"/><path d="M489 10v9h9M489 14h9"/><path d="m510 10 6 6m0-6-6 6"/></g>
+          <rect x="0" y="30" width="150" height="220" fill="#131313"/>
+          <text x="12" y="48" font-size="9" font-weight="700" fill="#fff">Настройки</text>
+          <rect x="10" y="56" width="130" height="22" rx="5" fill="#202020"/>
+          <circle cx="21" cy="67" r="6" fill="#3a3a3a"/><text x="21" y="70" font-size="6" fill="#ddd" text-anchor="middle">Ф</text>
+          <text x="32" y="70" font-size="8" fill="#ddd">Форсит</text><text x="131" y="70" font-size="7" fill="#888" text-anchor="end">▾</text>
+          <rect x="10" y="86" width="130" height="30" rx="5" fill="#242424"/>
+          <text x="20" y="98" font-size="7" fill="#8d8d8d">Дата</text>
+          <text x="20" y="110" font-size="8.5" font-weight="700" fill="#fff">1 янв. – 31 дек. 2026</text>
+          <text x="131" y="102" font-size="7" fill="#bbb" text-anchor="end">▾</text>
+          <rect x="8" y="120" width="146" height="124" rx="7" fill="#232323" stroke="#3a3a3a"/>
+          <g font-size="8.5" fill="#c9c9c9">
+            <text x="18" y="136">Последние 7 дней</text>
+            <text x="18" y="152">Последние 28 дней</text>
+            <text x="18" y="168">Последние 90 дней</text>
+            <text x="18" y="184">Последние 365 дней</text>
+            <text x="18" y="200">Всё время</text>
+            <text x="18" y="222">2025</text>
+          </g>
+          <rect x="10" y="206" width="142" height="20" rx="4" fill="#ff0033"/>
+          <text x="18" y="219" font-size="9" font-weight="700" fill="#fff">2026</text>
+          <circle cx="146" cy="216" r="9" fill="#ff0033" stroke="#0f0f0f" stroke-width="1.5"/><text x="146" y="220" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+          <text x="164" y="48" font-size="9" fill="#d0d0d0">Показатель: Просмотры; параметр разбивки: Контент</text>
+          <g stroke="#2a2a2a" stroke-width="1"><path d="M164 206h344M164 174h344M164 142h344M164 110h344"/></g>
+          <path d="M166 200 190 198 214 202 238 132 258 128 282 196 306 192 330 186 352 194 376 188 398 180 420 190 444 186 468 192 492 188 508 190" fill="none" stroke="#5b6cff" stroke-width="1.7" stroke-linejoin="round"/>
+          <rect x="164" y="216" width="344" height="18" rx="3" fill="#1e1e1e"/>
+          <g font-size="7" fill="#9a9a9a"><text x="172" y="228">Контент</text><text x="330" y="228">Просмотры</text><text x="400" y="228">Время просмотра</text><text x="472" y="228">Подписчики</text></g>
+        </svg></a>
+      </div></div>
+      <div class="step"><div class="n">4</div><div><b>Скачай CSV</b><p>Нажми значок скачивания справа сверху и выбери «Файл данных с разделителями-запятыми (.csv)». Получится таблица с роликами за год.</p>
+        <a class="shot" data-lb><svg viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" font-family="Roboto,Arial" role="img" aria-label="Экспорт CSV из расширенного режима">
+          <rect width="520" height="250" fill="#0f0f0f"/>
+          <rect width="520" height="30" fill="#181818"/>
+          <g stroke="#d5d5d5" stroke-width="1.5" stroke-linecap="round"><path d="M12 11h11M12 15h11M12 19h11"/></g>
+          <text x="34" y="19" font-size="10.5" font-weight="700" fill="#fff">Расширенный режим</text>
+          <text x="164" y="12" font-size="7.5" fill="#888">Отчёт</text><text x="164" y="23" font-size="8.5" fill="#ddd">Контент</text>
+          <rect x="196" y="9" width="80" height="14" rx="7" fill="#242424"/><text x="236" y="19" font-size="8" fill="#aaa" text-anchor="middle">Показатели: 2</text>
+          <g stroke="#b5b5b5" stroke-width="1.3" fill="none"><rect x="452" y="10" width="9" height="9" rx="2"/><path d="M465 10v9h9M465 14h9"/></g>
+          <path d="M492 11v9m0 0-3-3m3 3 3-3M487.5 23h9" stroke="#e8e8e8" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="m510 11 7 7m0-7-7 7" stroke="#b5b5b5" stroke-width="1.4" stroke-linecap="round"/>
+          <rect x="484" y="4" width="22" height="26" rx="8" fill="none" stroke="#ff0033" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="292" cy="38" r="9" fill="#ff0033"/><text x="292" y="42" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+          <rect x="300" y="34" width="214" height="90" rx="7" fill="#242424" stroke="#414141"/>
+          <rect x="308" y="41" width="198" height="30" rx="4" fill="#2e2e2e"/>
+          <rect x="314" y="46" width="19" height="20" rx="3" fill="#0f9d58"/><path d="M319 51h9v2.4h-9zm0 4.3h9v2.4h-9zm0 4.3h5.6v2.4H319z" fill="#fff"/>
+          <text x="340" y="59" font-size="8.4" fill="#efefef">Google Таблицы (в новой вкладке)</text>
+          <rect x="304" y="74" width="206" height="40" rx="4" fill="#3a1418" stroke="#ff0033"/>
+          <rect x="314" y="81" width="20" height="21" rx="3" fill="#2a2a2a" stroke="#ff5a70"/>
+          <path d="M319 88h10M324 88v9" stroke="#ff8a9a" stroke-width="1.3" stroke-linecap="round"/>
+          <text x="342" y="90" font-size="8.3" fill="#fff">Файл данных с разделителями-</text>
+          <text x="342" y="101" font-size="8.3" fill="#fff">запятыми (.csv)</text>
+          <text x="300" y="137" font-size="7.8" fill="#8f8f8f">Выбери второй пункт — CSV</text>
+          <g stroke="#2a2a2a" stroke-width="1"><path d="M16 152h488M16 178h488M16 204h488M16 230h488"/></g>
+          <g font-size="7.3" fill="#8c8c8c"><text x="16" y="165">Контент</text><text x="292" y="165">Просмотры</text><text x="362" y="165">Время просмотра</text><text x="452" y="165">Подписчики</text></g>
+          <g fill="#222"><rect x="14" y="170" width="486" height="20" rx="3"/><rect x="14" y="196" width="486" height="20" rx="3"/><rect x="14" y="222" width="486" height="20" rx="3"/></g>
+          <g fill="#3d3d3d"><rect x="22" y="177" width="10" height="6" rx="1.5"/><rect x="38" y="177" width="140" height="6" rx="3"/><rect x="22" y="203" width="10" height="6" rx="1.5"/><rect x="38" y="203" width="112" height="6" rx="3"/><rect x="22" y="229" width="10" height="6" rx="1.5"/><rect x="38" y="229" width="128" height="6" rx="3"/></g>
+          <g fill="#4a4a4a"><rect x="292" y="177" width="34" height="6" rx="3"/><rect x="292" y="203" width="28" height="6" rx="3"/><rect x="292" y="229" width="24" height="6" rx="3"/><rect x="362" y="177" width="30" height="6" rx="3"/><rect x="362" y="203" width="26" height="6" rx="3"/><rect x="362" y="229" width="22" height="6" rx="3"/><rect x="452" y="177" width="20" height="6" rx="3"/><rect x="452" y="203" width="16" height="6" rx="3"/><rect x="452" y="229" width="12" height="6" rx="3"/></g>
+        </svg></a>
+      </div></div>
+    </div>
+    <p class="hint">Нужен только отчёт «Контент»: из него сайт возьмёт просмотры роликов, часы просмотра и подписчиков. Без файлов тоже работает — открытые цифры приходят из YouTube API.</p>
+  </details>
+  <div class="row"><button id="go" class="pill red">Показать итоги</button><button id="demo" class="pill gray">Демо</button></div>
+  <p id="err" role="alert"></p>
+</main>
+<div id="site" hidden></div>
+<div class="tip" id="tip"></div>
+<div id="lb" aria-hidden="true"></div>
+
+<script src="./config.js"></script>
+<script>
+const CFG = window.RECAP_CONFIG || {};
+const YEAR = 2026;
+const $ = s => document.querySelector(s);
+const fmt = n => new Intl.NumberFormat("ru-RU").format(Math.round(n));
+const short = n => n >= 1e6 ? (n/1e6).toFixed(1).replace(".0","").replace(".",",")+" млн" : n >= 1e4 ? Math.round(n/1e3)+" тыс" : fmt(n);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MON = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+const MONF = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const DAYS = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const DS = ["вс","пн","вт","ср","чт","пт","сб"];
+const plural = (n,a,b,c) => { n = Math.abs(n)%100; const k = n%10; return n>10&&n<20 ? c : k>1&&k<5 ? b : k==1 ? a : c; };
+const fd = (x,o) => x.toLocaleDateString("ru-RU", o || {day:"numeric", month:"long", year:"numeric"});
+const fdur = s => { const h = Math.floor(s/3600), m = Math.floor(s%3600/60), c = String(s%60).padStart(2,"0"); return h ? `${h}:${String(m).padStart(2,"0")}:${c}` : `${m}:${c}`; };
+const PC = ["#e60026","#2740e8","#e65f00","#6a2cf0","#0e8f78","#c81e78","#1f2a99","#d92b1a"];
+const PAL = [["#ef0030","#69000f"],["#2b45f0","#0a0f5e"],["#f06200","#4d1500"],["#7133ff","#1c0766"],["#0f9c82","#04302a"],["#d62084","#400723"],["#2230a8","#080c3d"],["#e02f1c","#4c0b05"],["#8f22d9","#2b0a4a"],["#0d7fd8","#042a4d"],["#0f9c82","#053a2c"],["#c9184a","#3d0417"]];
+const LOGO = '<svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#FF0000" d="M27.4 3.1A3.5 3.5 0 0 0 25 .7C22.8 0 14 0 14 0S5.2 0 3 .7A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9A3.5 3.5 0 0 0 3 19.3C5.2 20 14 20 14 20s8.8 0 11-.7a3.5 3.5 0 0 0 2.4-2.4C28 14.7 28 10 28 10s0-4.7-.6-6.9Z"/><path fill="#fff" d="M11.2 14.3 18.5 10l-7.3-4.3v8.6Z"/></svg>';
+const LOGO_BIG = '<svg viewBox="0 0 28 20" aria-hidden="true" style="display:block;width:100%;height:auto"><rect x=".45" y=".45" width="27.1" height="19.1" rx="5.6" fill="#FF0000" stroke="#fff" stroke-width=".9"/><path fill="#fff" d="M11.3 14 18.4 10l-7.1-4v8Z"/></svg>';
+const ICO = {
+  star:"M12 2.3l3 6.1 6.7.9-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7L2.3 9.3l6.7-.9z",
+  spark:"M12 1.8l2.5 6.9 6.9 2.5-6.9 2.5-2.5 6.9-2.5-6.9L2.6 11.2l6.9-2.5z",
+  play:"M8 4.6v14.8L20 12z",
+  flame:"M12.7 1.8c.4 3.3-1.7 4.7-2.9 6.2A7.3 7.3 0 0 0 8 12.7C8 16 9.9 18.6 13.2 18.6s5.2-2.6 5.2-5.9c0-2.9-1.5-5-3.1-6.9-.4 1.8-1.2 2.7-2 3 .5-2.8 0-5.3-.6-7z",
+  moon:"M20.8 13.9A8.8 8.8 0 1 1 10.4 3.5a7.1 7.1 0 0 0 10.4 10.4z",
+  sun:"M12 6.6a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8zM12 .8l1.4 2.4L12 4.8l-1.4-1.6zM12 23.2l-1.4-2.4 1.4-1.6 1.4 1.6zM.8 12l2.4-1.4L4.8 12l-1.6 1.4zM23.2 12l-2.4 1.4L19.2 12l1.6-1.4z",
+  crown:"M2.6 18.6h18.8l-1.5-9.7-5.4 4-2.5-7.2-2.5 7.2-5.4-4z",
+  bolt:"M13.4 1.6 4.2 13.5h5.9l-1 8.9 9.2-11.9h-5.9z",
+  heart:"M12 21.3 10.4 20C5.3 15.3 1.8 12.1 1.8 8.2A5.6 5.6 0 0 1 12 5.4a5.6 5.6 0 0 1 10.2 2.8c0 3.9-3.5 7.1-8.6 11.8z",
+  trend:"M3 17.6 9 11.7l4 4 7.3-7.3V13h2V4.2h-9.2v2h5.8L12.9 12.2l-4-4-7.4 7.4z",
+  film:"M3.4 4.6h11.1a2 2 0 0 1 2 2v10.8a2 2 0 0 1-2 2H3.4a2 2 0 0 1-2-2V6.6a2 2 0 0 1 2-2zm15.6 4.2 4.4-2.6v11.6l-4.4-2.6z",
+  calendar:"M7.4 1.6v2.2h9.2V1.6h2.2v2.2h1.6a1.4 1.4 0 0 1 1.4 1.4v16.2a1.4 1.4 0 0 1-1.4 1.4H3.6A1.4 1.4 0 0 1 2.2 21.4V5.2a1.4 1.4 0 0 1 1.4-1.4h1.6V1.6zM20 11H4v9.4h16z",
+  target:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
+  compass:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.7 5.3-2.9 7.1-7.1 2.9 2.9-7.1z",
+  trophy:"M6.2 3h11.6v2h2.9v3.1a4.1 4.1 0 0 1-4 4.1 6.1 6.1 0 0 1-2.4 2.4v2.9h3.5v2.1H6.2v-2.1h3.5v-2.9a6.1 6.1 0 0 1-2.4-2.4 4.1 4.1 0 0 1-4-4.1V5h2.9zm0 4H4.3v1.1c0 1.2.9 2.1 1.9 2.2zm11.6 0v3.3c1-.1 1.9-1 1.9-2.2V7z",
+  check:"M9.2 19.2 2.6 12.6l1.8-1.8 4.8 4.8L19.6 5.2l1.8 1.8z",
+  eye:"M12 4.6c5.2 0 9.3 4.6 10.4 7.4C21.3 14.8 17.2 19.4 12 19.4S2.7 14.8 1.6 12C2.7 9.2 6.8 4.6 12 4.6zm0 3.1a4.3 4.3 0 1 0 0 8.6 4.3 4.3 0 0 0 0-8.6z",
+  mic:"M12 1.8a3.6 3.6 0 0 1 3.6 3.6v6a3.6 3.6 0 0 1-7.2 0v-6A3.6 3.6 0 0 1 12 1.8zm7.2 9.4a7.2 7.2 0 0 1-6.1 7.1v2.7h3.4v2.1H7.5v-2.1h3.4v-2.7A7.2 7.2 0 0 1 4.8 11.2h2.1a5.1 5.1 0 0 0 10.2 0z"
+};
+const METALS = [["#ffe9a6","#e0a01c","#7c4d00"],["#f4f8ff","#b6c1d6","#646d7f"],["#ffd6b4","#c97a3c","#6b3710"],["#ffb7c3","#f5234f","#6d0016"],["#d8f4ff","#33b6f0","#075a86"],["#d9ffc4","#47cf76","#12532c"],["#e6d2ff","#a45cf5","#45147a"]];
+const medal = (icon, m, cls) => `<span class="md ${cls||""}" style="--m1:${m[0]};--m2:${m[1]};--m3:${m[2]}"><span class="rib"></span><span class="disc"><span class="star"></span><svg viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><path d="${ICO[icon]||ICO.star}"/></svg></span></span>`;
+let files = [], cur = null;
+const API = String(CFG.apiBase || "").replace(/\/$/, "") ||
+  (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8000" : "");
+async function call(path, opts = {}) {
+  const r = await fetch(API + path, {
+    method: opts.method || "GET",
+    headers: {"Content-Type": "application/json", ...(opts.headers || {})},
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+  });
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) {
+    const e = new Error((j.error && j.error.message) || "Сервис недоступен. Попробуй позже.");
+    e.code = (j.error && j.error.code) || "http_" + r.status;
+    throw e;
+  }
+  return j;
+}
+const hydrate = d => { (d.vids || []).forEach(v => { if (!(v.date instanceof Date)) v.date = new Date(v.date); }); return d; };
+async function waitJob(id) {
+  const b = $("#go");
+  for (let k = 0; k < 160; k++) {
+    const j = await call("/api/jobs/" + encodeURIComponent(id));
+    if (j.status === "done") return hydrate(j.recap);
+    if (j.status === "error") { const e = new Error(j.error_message || "Не удалось собрать итоги."); e.code = j.error_code; throw e; }
+    if (b) b.textContent = j.position > 0 ? "В очереди · " + j.position : "Собираю…";
+    await new Promise(r => setTimeout(r, 1200));
+  }
+  throw new Error("Ответ занимает слишком много времени. Попробуй ещё раз.");
+}
+async function loadRecap(handle) {
+  const r = await call("/api/recaps/generate", {method: "POST", body: {handle}});
+  return r.status === "ready" ? hydrate(r.recap) : waitJob(r.job_id);
+}
+async function savedRecap(value) {
+  return hydrate((await call("/api/recaps/" + encodeURIComponent(value))).recap);
+}
+async function openHandle(value) {
+  try { return await savedRecap(value); }
+  catch (e) { if (e.code === "not_found") return loadRecap(value); throw e; }
+}
+async function privateRecap(token) {
+  return hydrate((await call("/api/recaps/private/" + encodeURIComponent(token))).recap);
+}
+const basePath = () => location.pathname.endsWith("/") ? location.pathname : location.pathname.replace(/[^/]*$/, "");
+const shareUrl = handle => location.origin + basePath() + encodeURIComponent(String(handle || "").replace(/^@/, ""));
+
+function parseCSV(t) {
+  const rows = []; let r = [], c = "", q = false;
+  for (let k = 0; k < t.length; k++) {
+    const ch = t[k];
+    if (q) { if (ch == '"') { if (t[k+1] == '"') { c += '"'; k++; } else q = false; } else c += ch; }
+    else if (ch == '"') q = true;
+    else if (ch == ",") { r.push(c); c = ""; }
+    else if (ch == "\n" || ch == "\r") { if (ch == "\r" && t[k+1] == "\n") k++; r.push(c); rows.push(r); r = []; c = ""; }
+    else c += ch;
+  }
+  if (c || r.length) { r.push(c); rows.push(r); }
+  return rows.filter(x => x.length > 1);
+}
+
+const num = s => parseFloat(String(s||"").replace(/\s/g,"").replace(",",".")) || 0;
+async function readAll(f) {
+  if (/\.zip$/i.test(f.name)) { const z = await JSZip.loadAsync(f), out = [];
+    for (const n of Object.keys(z.files)) if (/\.csv$/i.test(n) && !/totals|итог/i.test(n)) out.push({name:n, text:await z.files[n].async("string")});
+    return out; }
+  return [{name:f.name, text:await f.text()}];
+}
+function ingest(rows, d) {
+  const h = rows[0].map(x => x.trim().toLowerCase().replace(/^\ufeff/, "")), c0 = h[0], ix = re => h.findIndex(x => re.test(x));
+  const c = d.csv, body = rows.slice(1).filter(r => !/^(total|итого)$/i.test((r[0]||"").trim()));
+  const iV = ix(/^(views|просмотры)/);
+  const m = new Map(d.vids.map(v => [v.id, v]));
+  if (!/content|контент|video|видео|title|назван/.test(c0) && !body.some(r => m.has(r[0].trim()))) return;
+  const iW = ix(/watch time|время просмотра/), iS = ix(/^(subscribers|подписчики)/), tot = rows.slice(1).find(r => /^(total|итого)$/i.test((r[0]||"").trim()));
+  const sum = k => k < 0 ? 0 : tot ? num(tot[k]) : body.reduce((a,r) => a + num(r[k]), 0);
+  body.forEach(r => { const v = m.get(r[0].trim()); if (v && iV >= 0) v.views = num(r[iV]); });
+  c.views = sum(iV) || c.views; c.hours = sum(iW) || c.hours; c.subs = sum(iS) || c.subs;
+}
+const L = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function fit(el) { const mx = +el.dataset.mx || 64; let s = mx; el.style.fontSize = s + "px"; while (el.scrollWidth > el.clientWidth + 1 && s > 14) { s -= 2; el.style.fontSize = s + "px"; } }
+const fitAll = () => document.querySelectorAll(".fit").forEach(fit);
+addEventListener("resize", fitAll);
+function count(el) {
+  const to = +el.dataset.n, p0 = el.dataset.p || "", t0 = performance.now();
+  el.textContent = p0 + short(to); fit(el);
+  (function f(t) { const p = Math.min(1, (t - t0)/1400); el.textContent = p0 + short(to * (1 - Math.pow(1-p, 4))); if (p < 1) requestAnimationFrame(f); })(t0);
+}
+function info(d) {
+  const V = [...d.vids].sort((a,b) => a.date - b.date), tot = k => V.reduce((a,v) => a + v[k], 0);
+  const byV = [...V].sort((a,b) => b.views - a.views), byM = Array(12).fill(0); V.forEach(v => byM[v.date.getMonth()] += v.views);
+  return {V, tot, views:d.csv?.views || tot("views"), byV, top:byV[0], byM};
+}
+const SW = new Set("и в во не что он на я с со как а то все всё она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда даже ну ли если уже или ни быть был до для мы тебя их чем без это этот эта эти там тут при про под над раз два три the and for with you how what why".split(" "));
+function topWords(V, k) { const wc = new Map(); V.forEach(v => (v.title.toLowerCase().match(/[a-zа-яё]{3,}/g) || []).forEach(w => { if (!SW.has(w)) wc.set(w, (wc.get(w)||0)+1); })); return [...wc].sort((a,b) => b[1]-a[1]).slice(0,k); }
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const s = e.target, secs = [...document.querySelectorAll(".pg")];
+  if (e.isIntersecting) { s.classList.add("in"); const k = secs.indexOf(s);
+    $("#cnt").textContent = `${k+1}/${secs.length} · ${s.dataset.t}`;
+    document.querySelectorAll(".dots button").forEach((x,j) => x.classList.toggle("on", j == k));
+    s.querySelectorAll("[data-n]").forEach(count); if (s.querySelector("#pc")) drawPoster();
+  } else s.classList.remove("in");
+}), {rootMargin:"-45% 0px -45% 0px"});
+
+function render(d) {
+  io.disconnect();
+  const {V, views, byV, top, byM, tot} = info(d), n = V.length, c = d.csv || {};
+  const j1 = new Date(YEAR,0,1), ye = new Date(YEAR+1,0,1) - j1, nd = ye/864e5, fv = V[0], lv = V[n-1], pos = v => ((v.date - j1)/ye*100).toFixed(1);
+  const img = v => `<div class="tc">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<div class="nt">▶</div>`}<span class="dur">${fdur(v.sec)}</span></div>`;
+  const vc = (v, meta, x) => `<article class="vc">${img(v)}<h3 class="tl">${esc(v.title)}</h3><p class="mt">${meta}</p>${x||""}</article>`;
+  const ava = d.avatar ? `<img class="av" src="${esc(d.avatar)}" alt="" referrerpolicy="no-referrer">` : `<div class="av">${esc(d.name[0])}</div>`;
+  const head = (t, g) => `<div class="ph a"><span class="kick">${esc(d.handle||"")} · ${g}</span><h2>${t}</h2></div>`;
+  const tl = (num, lab, i, cls, mx) => `<div class="tile ${cls||""} a" style="--i:${i}"><b class="fit" data-n="${num}" data-mx="${mx||68}">0</b><small>${lab}</small></div>`;
+  const tx = (val, lab, i, mx) => `<div class="tile a" style="--i:${i}"><small>${lab[0]}</small><b class="fit" data-mx="${mx||46}">${val}</b><small>${lab[1]}</small></div>`;
+  // ритм
+  const wd = Array(7).fill(0), hr = Array(24).fill(0); V.forEach(v => { wd[v.date.getDay()]++; hr[v.date.getHours()]++; });
+  const bd = wd.indexOf(Math.max(...wd)), bh = hr.indexOf(Math.max(...hr)), mw = Math.max(...wd) || 1;
+  let gap = 0, g1 = fv.date, g2 = fv.date; for (let k = 1; k < n; k++) { const g = Math.round((V[k].date - V[k-1].date)/864e5); if (g > gap) { gap = g; g1 = V[k-1].date; g2 = V[k].date; } }
+  const wk = [...new Set(V.map(v => Math.floor((v.date - j1)/6048e5)))].sort((a,b) => a-b);
+  let best = 0, bs = 0, run = 0, rs = 0; wk.forEach((w,k) => { if (k && w == wk[k-1]+1) run++; else { run = 1; rs = w; } if (run > best) { best = run; bs = rs; } });
+  const sd = fd(new Date(+j1 + bs*6048e5), {day:"numeric", month:"short"}), ed = fd(new Date(+j1 + (bs+best)*6048e5 - 864e5), {day:"numeric", month:"short"});
+  // календарь
+  const dm = new Map(); V.forEach(v => { const k = v.date.getMonth()*40 + v.date.getDate(); (dm.get(k) || dm.set(k,[]).get(k)).push(v); });
+  const off = (j1.getDay()+6)%7, cols = Math.ceil((off+nd)/7); let cells = "";
+  for (let k = 0; k < off; k++) cells += `<i class="c e"></i>`;
+  for (let k = 0; k < nd; k++) { const dt = new Date(YEAR,0,1+k), Ls = dm.get(dt.getMonth()*40 + dt.getDate()) || [];
+    cells += `<i class="c ${Ls.length ? (Ls.length > 1 ? "v v2" : "v") : ""}" style="--k:${Math.floor((off+k)/7)}" data-t="${esc(fd(dt) + (Ls.length ? "\nВышло: " + Ls.map(x => x.title).join("; ") : ""))}"></i>`; }
+  const ml = MON.map((m,k) => `<span style="left:${(Math.floor((off + (new Date(YEAR,k,1)-j1)/864e5)/7)/cols*100).toFixed(1)}%">${m}</span>`).join("");
+  // слова, достижения, тип
+  const words = topWords(V,16), wm = words[0]?.[1] || 1, mid = []; words.forEach((w,k) => k%2 ? mid.push(w) : mid.unshift(w)); const cl = ["#fff","#ffd9df","#ffe27a","#c6f6ff"];
+  const pct = f => Math.round(V.filter(v => f(v.date)).length/n*100), night = pct(t => t.getHours() >= 22 || t.getHours() < 5), morn = pct(t => t.getHours() >= 5 && t.getHours() < 10), wkn = pct(t => !(t.getDay()%6)), mc = byM.filter((_,k) => V.some(v => v.date.getMonth() == k)).length;
+  const avg = views/n, bestM = byM.indexOf(Math.max(...byM));
+  const AC = [[best>=4,"calendar","Марафонец",`${best} ${plural(best,"неделя","недели","недель")} подряд с роликами`],[n>=50,"film","Конвейер",`${n} роликов за год`],[mc>=10,"check","Стабильность",`ролики выходили в ${mc} из 12 месяцев`],
+    [night>=30&&n>=5,"moon","Ночная сова",`${night}% роликов вышло после 22:00`],[morn>=30&&n>=5,"sun","Ранняя пташка",`${morn}% роликов вышло утром`],[wkn>=50&&n>=5,"crown","Король выходных",`${wkn}% роликов вышло в выходные`],
+    [top.views>=avg*3&&n>=5,"flame","Хит года",`лучший ролик набрал в ${(top.views/avg).toFixed(1).replace(".",",")} раза больше среднего`],[views>=1e6,"play","Миллионник",`${short(views)} просмотров`],[views>=1e5&&views<1e6,"play","Сто тысяч",`${short(views)} просмотров`],
+    [c.subs>0,"trend","Растущий автор",`+${fmt(c.subs)} подписчиков за год`],[views>1000&&tot("likes")/views>=.04,"heart","Любимец зрителей",`${(tot("likes")/views*100).toFixed(1).replace(".",",")}% просмотров закончились лайком`],
+    [n>0,"spark","Первые шаги",`${n} ${plural(n,"ролик","ролика","роликов")} за год`],[1,"trophy","Год на YouTube",`ты дошёл до итогов ${YEAR} года`]];
+  const ach = AC.filter(a => a[0]).slice(0,6);
+  const kind = n >= 100 ? ["Конвейер","Ролики выходят одно за другим: тебя легко найти в ленте почти каждую неделю.","film"] : wk.length >= 40 ? ["Стабильный классик","Ты держишь ритм и регулярно выпускаешь качественный контент, а аудитория привыкла тебя ждать.","calendar"] : top.views/views >= .5 ? ["Мастер одного хита","Один ролик дал больше половины просмотров. Стоит понять, чем он зацепил, и повторить.","flame"] : n <= 12 ? ["Снайпер","Роликов немного, но каждый сделан с расчётом. Редко, но метко.","target"] : best >= 8 ? ["Спринтер","Ты работаешь рывками: серии роликов подряд, потом пауза на перезарядку.","bolt"] : ["Исследователь","Ты пробуешь разные форматы и темы и ищешь то, что зайдёт зрителям.","compass"];
+  const tags = [`${n} ${plural(n,"ролик","ролика","роликов")}`, `чаще в ${DAYS[bd].toLowerCase().replace(/а$/,"у").replace(/е$/,"е")}`, `лучший месяц: ${MONF[bestM]}`, `${String(bh).padStart(2,"0")}:00`];
+  // прогноз
+  const el = Math.max(30, Math.min(365, (Date.now()-j1)/864e5)), pace = Math.max(1, Math.round(n*365/el)), spv = (c.subs||0)/n, hpv = (c.hours||0)/n, gmx = Math.max(24, pace*3);
+  const P = [];
+  P.push({k:"intro", g:"Начало года", pal:PAL[0], h:`<div class="who a"><div>${ava}</div><div><b>${esc(d.name)}</b><span>${short(d.subs)} ${plural(d.subs,"подписчик","подписчика","подписчиков")}</span></div></div><h1 class="h1 a" style="--i:1">Твой ${YEAR}<br>на YouTube</h1><p class="lead a" style="--i:3">Листай вниз — там весь твой год</p><span class="stk">${LOGO_BIG}</span>`});
+  P.push({k:"first-last", g:"Начало года", h:`${head("С чего всё началось","Начало года")}<div class="two"><div class="card a" style="--i:1"><p class="lab">Первый ролик ${YEAR}</p>${vc(fv, fd(fv.date))}</div><div class="card a" style="--i:2"><p class="lab">Последний ролик ${YEAR}</p>${vc(lv, fd(lv.date))}</div></div><div class="tw a" style="--i:3"><div class="tr"></div><div class="sg" style="--l:${pos(fv)}%;--w:${Math.max(0,pos(lv)-pos(fv))}%"></div><div class="dot" style="--l:${pos(fv)}%;--dl:1.2s"></div><div class="dot" style="--l:${pos(lv)}%;--dl:1.9s"></div></div><div class="mon a" style="--i:3">${MON.map(m => `<span>${m}</span>`).join("")}</div>`});
+  P.push({k:"numbers", g:"Цифры и ритм", h:`${head("Год в цифрах","Цифры и ритм")}<div class="g3">${tl(n, plural(n,"ролик","ролика","роликов"), 1, "hl")}${tl(views,"просмотров",2)}${tl(tot("likes"),"лайков",3)}${tl(tot("comments"),"комментариев",4)}${c.hours ? tl(c.hours,"часов просмотра",5) : ""}${c.subs ? tl(c.subs,"новых подписчиков",6,"","68").replace('data-n=', 'data-p="+" data-n=') : ""}</div>`});
+  P.push({k:"calendar", g:"Цифры и ритм", pal:["#1b1b1b","#0a0a0a"], h:`${head("Календарь публикаций","Цифры и ритм")}<div class="card a" style="--i:1"><div class="cal"><div class="dl"><span>пн</span><span></span><span>ср</span><span></span><span>пт</span><span></span><span>вс</span></div><div><div class="ml">${ml}</div><div class="cg" id="cg" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div></div></div><div class="cs"><span><b>${nd}</b> ${plural(nd,"день","дня","дней")} в году</span><span><b>${dm.size}</b> ${plural(dm.size,"день","дня","дней")} с роликами</span><span><b>${Math.round(dm.size/nd*100)}%</b> дней с контентом</span></div></div>`});
+  P.push({k:"rhythm", g:"Цифры и ритм", h:`${head("Твой ритм","Цифры и ритм")}<div class="g5">${tx(DAYS[bd],["Любимый день недели",`ролики выходили в этот день ${wd[bd]} ${plural(wd[bd],"раз","раза","раз")}`],1)}${tx(String(bh).padStart(2,"0")+":00",["Любимый час выхода",`в это время вышло ${hr[bh]} ${plural(hr[bh],"ролик","ролика","роликов")}`],2,64)}${tx(`${best} ${plural(best,"неделя","недели","недель")}`,["Самая длинная серия",`подряд с роликами, с ${sd} по ${ed}`],3)}${tx(`${gap} ${plural(gap,"день","дня","дней")}`,["Самый долгий перерыв",gap ? `между роликами ${fd(g1,{day:"numeric",month:"short"})} и ${fd(g2,{day:"numeric",month:"short"})}` : "перерывов не было"],4)}</div><div class="card a" style="--i:5"><p class="lab">Сколько роликов выходило по дням недели</p><div class="bars">${[1,2,3,4,5,6,0].map((w,k) => `<div class="${w==bd?"hi":""}" style="--h:${Math.max(4,wd[w]/mw*100)}%;--k:${k}"><span>${DS[w]}</span></div>`).join("")}</div></div>`});
+  P.push({k:"top-videos", g:"Ролики", h:`${head("Топ-10 роликов","Ролики")}<div class="pod">${[1,0,2].filter(k => byV[k]).map(k => `<div class="card p${k+1} a" style="--i:${k+1}"><span class="rb">#${k+1}</span>${vc(byV[k], short(byV[k].views)+" просмотров")}</div>`).join("")}</div><div class="lst">${byV.slice(3,10).map((v,k) => `<div class="rw a" style="--i:${k+4}"><b>#${k+4}</b><span class="x">${esc(v.title)}</span><em>${short(v.views)}</em></div>`).join("")}</div>`});
+  P.push({k:"words", g:"Ролики", h:`${head("Слова года","Ролики")}<div class="card a" style="--i:1"><p class="lab">Что чаще всего встречается в названиях твоих роликов</p><div class="wc">${mid.length ? mid.map((w,k) => { const wf = Math.min(1, Math.max(.55, innerWidth/1100)); return `<span style="--k:${k};font-size:${Math.round((wm==1?46:28+(w[1]-1)/(wm-1)*92)*wf)}px;color:${cl[k%4]}">${esc(w[0])}</span>`; }).join("") : "Слов для облака пока мало"}</div></div>`});
+  if (d.commenters?.length) P.push({k:"viewers", g:"Зрители", h:`${head("Самые активные зрители","Зрители")}<div class="ppl">${d.commenters.map((p,k) => `<div class="pp a" style="--i:${k+1}"><span class="rk">#${k+1}</span>${p.img ? `<img src="${esc(p.img)}" alt="" referrerpolicy="no-referrer">` : `<span class="pa">${esc(p.name[0])}</span>`}<span class="nm">${esc(p.name)}</span><span class="n">${p.n} <small style="font-size:13px;font-weight:400;opacity:.8">${plural(p.n,"комментарий","комментария","комментариев")}</small></span></div>`).join("")}</div><p class="lead a" style="--i:6;margin-top:16px;font-size:14px">Считаем свежие комментарии под самыми обсуждаемыми роликами</p>`});
+  P.push({k:"achievements", g:"Про тебя", h:`${head("Достижения","Про тебя")}<div class="ach">${ach.map((a,k) => `<div class="card a" style="--i:${k+1}">${medal(a[1], METALS[k%METALS.length])}<div><b>${a[2]}</b><p>${a[3]}</p></div></div>`).join("")}</div>`});
+  P.push({k:"author-type", g:"Про тебя", h:`${head("Твой тип автора","Про тебя")}<div class="ty">${medal(kind[2], METALS[0], "big")}<div class="a" style="--i:2"><h3>${kind[0]}</h3><p>${kind[1]}</p>${tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></div>`});
+  const rc = (l, v, f) => `<div class="card a" style="--i:${l[1]}"><p class="lab">${l[0]}</p>${vc(v, "")}<b class="fit" data-mx="46">${f(v)}</b></div>`, by = k => [...V].sort((a,b) => b[k]-a[k])[0];
+  P.push({k:"records", g:"Про тебя", h:`${head("Рекорды","Про тебя")}<div class="rec">${rc(["Самый обсуждаемый",1], by("comments"), v => fmt(v.comments)+" "+plural(v.comments,"комментарий","комментария","комментариев"))}${rc(["Самый длинный",2], by("sec"), v => fdur(v.sec))}${rc(["Больше всего лайков",3], by("likes"), v => fmt(v.likes)+" "+plural(v.likes,"лайк","лайка","лайков"))}</div>`});
+  P.push({k:"next-year", g:"Про тебя", h:`${head("Что дальше","Про тебя")}<div class="g3"><div class="tile hl a" style="--i:1"><small>В этом темпе в ${YEAR+1} году</small><b class="fit" data-mx="68">${pace} ${plural(pace,"ролик","ролика","роликов")}</b></div><div class="tile a" style="--i:2"><small>и примерно</small><b class="fit" data-mx="68">${short(pace*avg)}</b><small>просмотров</small></div>${c.subs ? `<div class="tile a" style="--i:3"><small>и примерно</small><b class="fit" data-mx="68">+${short(pace*spv)}</b><small>подписчиков</small></div>` : ""}</div><div class="fc"><div class="card a" style="--i:4"><p class="lab">Поставь цель на ${YEAR+1} год: <b id="gv">${pace}</b> ${"роликов"}</p><input class="sl" id="gs" type="range" min="1" max="${gmx}" value="${pace}"><p class="mt">Прогноз по твоим средним: <b id="gr" class="chip"></b></p></div><div class="card a" style="--i:5"><div class="fb"><div id="b1" style="--h:20%"><span>${YEAR}</span></div><div id="b2"><span>в этом темпе</span></div><div id="b3"><span>твоя цель</span></div></div><p style="height:18px"></p></div></div>`});
+  const fb = (f,l,w,h) => `<button data-f="${f}"><i style="width:${w}px;height:${h}px"></i>${l}</button>`, tgl = (k,l) => `<button data-on="${k}">${l}</button>`;
+  P.push({k:"poster", g:"Финал", pal:["#1d1d1d","#080808"], h:`${head("Итоговая карточка","Финал")}<div class="fin"><div class="a" style="--i:1"><canvas id="pc"></canvas></div><div class="ctl a" style="--i:2"><h3>Формат</h3><div class="fm">${fb("v","9:16",16,28)}${fb("s","1:1",24,24)}${fb("h","16:9",32,18)}</div><h3>Цвет</h3><div class="sw">${TH.map((t,k) => `<button data-th="${k}" aria-label="${t[2]}" style="background:linear-gradient(135deg,${t[0]},${t[1]})"></button>`).join("")}</div><h3>Что показать</h3><div class="tg">${tgl("vid","Ролик")}${tgl("subs","Подписчики")}${tgl("st","Цифры")}${tgl("ch","График")}${tgl("wd","Слова")}${tgl("av","Аватар")}</div><h3>Ролик на карточке</h3><select id="vs">${byV.slice(0,10).map((v,k) => `<option value="${k}">#${k+1} ${esc(v.title.slice(0,38))}</option>`).join("")}</select><h3>Заголовок</h3><input type="text" id="pt" maxlength="40" placeholder="YouTube Wrapped ${YEAR}"><h3>Подпись</h3><input type="text" id="pn" maxlength="70" placeholder="Например: спасибо, что смотрите"><button class="pill red" id="dl">Скачать картинку</button><button class="pill gray" id="cp">Скопировать</button><button class="pill gray" id="share">Ссылка на рекап</button><button class="pill gray" onclick="home()">Заново</button><p id="ms"></p></div></div>`});
+  const pages = P.filter(p => !(window.__disabledSections || new Set()).has(p.k));
+  $("#site").innerHTML = `<header class="top"><span class="logo">${LOGO}</span><b>Wrapped ${YEAR}</b><span class="tt">Твой ${YEAR} на YouTube</span><span class="sp"></span><span id="cnt"></span></header><nav class="dots" aria-label="Разделы">${pages.map((p,i) => `<button data-i="${i}" aria-label="${p.g} ${i+1}"></button>`).join("")}</nav>` +
+    pages.map((p,i) => { const q = p.pal || PAL[i%PAL.length]; return `<section class="pg" data-t="${p.g}" style="--bg:${q[0]};--bg2:${q[1]}"><div class="w">${p.h}</div></section>`; }).join("");
+  const secs = [...document.querySelectorAll(".pg")];
+  document.querySelectorAll(".dots button").forEach(b => b.onclick = () => goTo(+b.dataset.i));
+  // прогноз: ползунок
+  const gs = $("#gs"), upd = () => { const g = +gs.value; $("#gv").textContent = g; $("#gr").textContent = `≈ ${short(g*avg)} просмотров` + (c.subs ? `, +${short(g*spv)} подписчиков` : "");
+    const m = Math.max(n, pace, g); $("#b1").style.setProperty("--h", Math.max(4,n/m*100)+"%"); $("#b2").style.setProperty("--h", Math.max(4,pace/m*100)+"%"); $("#b3").style.setProperty("--h", Math.max(4,g/m*100)+"%"); };
+  gs.oninput = upd; upd();
+  // постер: управление
+  ps = {fm:"v", th:0, vid:0, title:"", note:"", on:{vid:1, subs:1, st:1, ch:1, wd:0, av:1}};
+  const sync = () => { document.querySelectorAll(".fm button").forEach(b => b.classList.toggle("on", b.dataset.f == ps.fm)); document.querySelectorAll(".sw button").forEach(b => b.classList.toggle("on", +b.dataset.th == ps.th)); document.querySelectorAll(".tg button").forEach(b => b.classList.toggle("on", !!ps.on[b.dataset.on])); };
+  document.querySelectorAll(".fm button").forEach(b => b.onclick = () => { ps.fm = b.dataset.f; sync(); drawPoster(); });
+  document.querySelectorAll(".sw button").forEach(b => b.onclick = () => { ps.th = +b.dataset.th; sync(); drawPoster(); });
+  document.querySelectorAll(".tg button").forEach(b => b.onclick = () => { ps.on[b.dataset.on] = ps.on[b.dataset.on] ? 0 : 1; sync(); drawPoster(); });
+  $("#vs").onchange = e => { ps.vid = +e.target.value; drawPoster(); }; $("#pt").oninput = e => { ps.title = e.target.value; drawPoster(); }; $("#pn").oninput = e => { ps.note = e.target.value; drawPoster(); };
+  sync();
+  $("#dl").onclick = async () => { const b = await blobOf(); if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `wrapped-${YEAR}-${ps.fm}.png`; a.click(); };
+  $("#cp").onclick = async () => { const b = await blobOf(); try { await navigator.clipboard.write([new ClipboardItem({"image/png":b})]); $("#ms").textContent = "Скопировано"; } catch (e) { $("#ms").textContent = "Браузер не дал скопировать, скачай картинку."; } };
+  $("#share").onclick = async () => { const url = shareUrl(cur.handle); try { await navigator.clipboard.writeText(url); $("#ms").textContent = "Ссылка скопирована"; } catch (e) { $("#ms").textContent = url; } };
+  const tip = $("#tip"), cg = $("#cg");
+  cg.onmouseover = e => { const t = e.target.dataset?.t; if (t) { tip.textContent = t; tip.style.display = "block"; } };
+  cg.onmousemove = e => { tip.style.left = Math.min(e.clientX+14, innerWidth-280)+"px"; tip.style.top = (e.clientY+16)+"px"; };
+  cg.onmouseleave = () => tip.style.display = "none";
+  secs.forEach(s => io.observe(s));
+  (document.fonts?.ready || Promise.resolve()).then(fitAll); fitAll();
+  // тултип на тач-устройствах
+  cg.addEventListener("pointerdown", e => { const t = e.target.dataset?.t; if (!t) return;
+    tip.textContent = t; tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX+12, innerWidth-270)+"px"; tip.style.top = (e.clientY-52)+"px";
+    clearTimeout(cg._th); cg._th = setTimeout(() => tip.style.display = "none", 2600); });
+}
+/* ——— листалка: один жест — одна страница ——— */
+let lock = 0;
+const secsAll = () => [...document.querySelectorAll(".pg")];
+const curIdx = () => { const S = secsAll(); let k = 0; S.forEach((s,i) => { if (scrollY >= s.offsetTop - innerHeight*.5) k = i; }); return k; };
+function goTo(i) {
+  const S = secsAll(); if (!S.length) return;
+  i = Math.max(0, Math.min(S.length-1, i));
+  scrollTo({top: S[i].offsetTop, behavior:"smooth"});
+  lock = Date.now() + 780;
+}
+function step(dir) {
+  const now = Date.now(); if (now < lock) return;
+  const S = secsAll(), k = curIdx(), cur = S[k], vh = innerHeight, y = scrollY;
+  const bottom = cur.offsetTop + cur.offsetHeight;
+  if (dir > 0 && bottom - y > vh + 10) { scrollTo({top: Math.min(bottom - vh, y + vh*.94), behavior:"smooth"}); lock = now + 620; return; }
+  if (dir < 0 && y > cur.offsetTop + 10) { scrollTo({top: Math.max(cur.offsetTop, y - vh*.94), behavior:"smooth"}); lock = now + 620; return; }
+  goTo(k + dir);
+}
+addEventListener("wheel", e => {
+  if ($("#site").hidden) return;
+  const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
+  if (!d) return;
+  e.preventDefault();
+  if (Date.now() < lock) return;
+  step(d > 0 ? 1 : -1);
+}, {passive:false});
+addEventListener("keydown", e => {
+  if ($("#site").hidden) return;
+  const t = (document.activeElement || {}).tagName;
+  if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
+  if (Date.now() < lock) return;
+  if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); step(1); }
+  else if (e.key === "ArrowUp" || e.key === "PageUp") { e.preventDefault(); step(-1); }
+  else if (e.key === "Home") { e.preventDefault(); goTo(0); }
+  else if (e.key === "End") { e.preventDefault(); goTo(secsAll().length-1); }
+});
+addEventListener("scroll", () => { const t = $("#site"); if (!t.hidden) t.querySelector(".top").style.setProperty("--p", (scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100)+"%"); }, {passive:true});
+
+// Постер: рисуется на canvas, размеры текста подгоняются под рамки
+const TH = [["#e60026","#6e0014","Красный"],["#2740e8","#0d1763","Синий"],["#e65f00","#6e2a00","Оранжевый"],["#6a2cf0","#26097a","Фиолетовый"],["#0e8f78","#03362d","Зелёный"],["#262626","#000000","Тёмный"]];
+const FMS = {v:[1080,1920], s:[1080,1080], h:[1920,1080]}, WT = {vid:5, subs:2.1, st:3.2, ch:3, wd:1.7};
+let ps = null;
+async function drawPoster() {
+  const d = cur, c = $("#pc"); if (!d || !c || !ps) return;
+  const {V, views, byV, byM, tot} = info(d), v = byV[ps.vid] || byV[0];
+  d.imgs = d.imgs || {}; if (d.imgs.av === undefined) d.imgs.av = await L(d.avatar); if (d.imgs[v.id] === undefined) d.imgs[v.id] = await L(v.thumb);
+  const [W,H] = FMS[ps.fm]; c.width = W; c.height = H; const x = c.getContext("2d"), th = TH[ps.th];
+  const P = Math.round(Math.min(W,H)*.06), gp = Math.round(P*.4), F = (s,w) => `${w||400} ${Math.round(s)}px Roboto,Arial`;
+  const rr = (X,Y,w,h,r) => { x.beginPath(); x.roundRect(X,Y,w,h,r); };
+  const txt = (t,X,Y,s,w,col,al) => { x.font = F(s,w); x.fillStyle = col || "#fff"; x.textAlign = al || "left"; x.textBaseline = "alphabetic"; x.fillText(t,X,Y); };
+  const fz = (t,mw,s,w,mn) => { while (s > (mn||12)) { x.font = F(s,w); if (x.measureText(t).width <= mw) break; s -= 2; } while (s > 7 && x.measureText(t).width > mw) { s -= 1; x.font = F(s,w); } return s; };
+  const wrap = (t,mw,m) => { const o = []; let k = ""; for (const w of t.split(" ")) { const tr = k ? k+" "+w : w; if (x.measureText(tr).width <= mw || !k) k = tr; else { o.push(k); k = w; } } o.push(k);
+    if (o.length > m) o.length = m, o[m-1] += "…"; return o.map(l => { while (l.length > 1 && x.measureText(l).width > mw) l = l.slice(0,-2) + "…"; return l; }); };
+  const panel = (X,Y,w,h,f) => { rr(X,Y,w,h,Math.min(28,h*.18)); x.fillStyle = f || "#00000040"; x.fill(); };
+  let g = x.createLinearGradient(0,0,W,H); g.addColorStop(0,th[0]); g.addColorStop(1,th[1]); x.fillStyle = g; x.fillRect(0,0,W,H);
+  x.fillStyle = "#ffffff14"; x.beginPath(); x.arc(W*.95,H*.97,Math.min(W,H)*.45,0,7); x.fill(); x.fillStyle = "#00000022"; x.beginPath(); x.arc(W*.02,H*.1,Math.min(W,H)*.16,0,7); x.fill();
+  // шапка
+  rr(P,P,64,46,10); x.fillStyle = "#fff"; x.fill();
+  x.beginPath(); x.moveTo(P+25.5,P+13); x.lineTo(P+25.5,P+33); x.lineTo(P+42,P+23); x.closePath(); x.fillStyle = "#FF0000"; x.fill();
+  let rx = W-P; if (ps.on.av) { x.save(); x.beginPath(); x.arc(rx-26,P+23,26,0,7); x.clip(); if (d.imgs.av) x.drawImage(d.imgs.av, rx-52, P-3, 52, 52); else { x.fillStyle = "#ffffff40"; x.fillRect(rx-52,P-3,52,52); } x.restore(); x.beginPath(); x.arc(rx-26,P+23,27.5,0,7); x.strokeStyle="#ffffff5c"; x.lineWidth=2; x.stroke(); rx -= 66; }
+  const nm = d.name.slice(0,26), ns = fz(nm, W*.26, 32, 500, 18); txt(nm, rx, P+34, ns, 500, "#fff", "right"); const nw = x.measureText(nm).width;
+  const tt = ps.title || "YouTube Wrapped " + YEAR; txt(tt, P+80, P+38, fz(tt, rx-nw-P-110, 44, 700, 20), 700);
+  // блоки
+  const cy = P+46+gp*1.8, ch = H-P-cy-(ps.note ? 70 : 0), bl = ["vid","subs","st","ch","wd"].filter(k => ps.on[k]), R = {}, stack = (ks,r) => { const t = ks.reduce((a,k) => a+WT[k], 0), av = r.h-gp*(ks.length-1); let y = r.y; ks.forEach(k => { const h = av*WT[k]/t; R[k] = {x:r.x,y,w:r.w,h}; y += h+gp; }); };
+  if (!bl.length) { txt("Включи хотя бы один блок", W/2, H/2, 44, 500, "#fff", "center"); }
+  else if (ps.fm == "h" && bl.includes("vid")) { const lw = Math.round((W-2*P)*.54); R.vid = {x:P,y:cy,w:lw,h:ch}; if (bl.length > 1) stack(bl.filter(k => k != "vid"), {x:P+lw+gp,y:cy,w:W-2*P-lw-gp,h:ch}); else R.vid.w = W-2*P; }
+  else if (ps.fm == "s" && ["ch","subs","wd"].some(k => bl.includes(k))) {
+    const row = ["ch","subs","wd"].filter(k => bl.includes(k)), top = bl.filter(k => !row.includes(k));
+    const rowH = top.length ? Math.round(ch*.29) : ch, topH = ch - rowH - gp;
+    if (top.length) stack(top, {x:P,y:cy,w:W-2*P,h:topH});
+    const t = row.reduce((a,k) => a+WT[k], 0), aw = (W-2*P)-gp*(row.length-1);
+    let X = P; row.forEach(k => { const w = aw*WT[k]/t; R[k] = {x:X,y:cy+(top.length?topH+gp:0),w,h:rowH}; X += w+gp; });
+  }
+  else stack(bl, {x:P,y:cy,w:W-2*P,h:ch});
+  if (R.subs) { const r = R.subs, pd = Math.min(r.h*.13, 34), gain = (d.csv && d.csv.subs) || 0;
+    rr(r.x,r.y,r.w,r.h,Math.min(30,r.h*.18));
+    const gg = x.createLinearGradient(r.x,r.y,r.x+r.w,r.y+r.h); gg.addColorStop(0,"#ffffff2b"); gg.addColorStop(1,"#ffffff0d"); x.fillStyle = gg; x.fill();
+    x.strokeStyle = "#ffffff2e"; x.lineWidth = 2; x.stroke();
+    const av = Math.round(Math.min(r.h-pd*2, r.w*.28, 150)), ax = r.x+r.w-pd-av/2, ay = r.y+r.h/2;
+    x.save(); x.beginPath(); x.arc(ax,ay,av/2,0,7); x.clip();
+    if (d.imgs.av) { const iw = d.imgs.av.width, ih = d.imgs.av.height, s = Math.max(av/iw, av/ih); x.drawImage(d.imgs.av, ax-av/2+(av-iw*s)/2, ay-av/2+(av-ih*s)/2, iw*s, ih*s); }
+    else { x.fillStyle = "#ffffff2e"; x.fillRect(ax-av/2,ay-av/2,av,av); x.fillStyle = "#ffffffc7"; x.font = F(av*.4,900); x.textAlign = "center"; x.textBaseline = "middle"; x.fillText((d.name||"?").trim()[0]||"?", ax, ay+av*.03); x.textAlign = "left"; x.textBaseline = "alphabetic"; }
+    x.restore();
+    x.beginPath(); x.arc(ax,ay,av/2+Math.max(4,av*.035),0,7); x.strokeStyle = "#ffffff3d"; x.lineWidth = Math.max(2,av*.022); x.stroke();
+    const tw = Math.max(80, r.w-av-pd*2.6-8), tx0 = r.x+pd;
+    const lab = "ПОДПИСЧИКИ", lsz = Math.max(12, Math.min(19, r.h*.075)), csz = Math.max(13, Math.min(23, r.h*.085));
+    const nsz = fz(fmt(d.subs), tw-6, Math.min(r.h*.5, 118), 900, 18), gap = r.h*.07;
+    const chipH = gain ? csz*1.95 : 0, total = lsz*1.15 + gap*1.1 + nsz + (chipH ? gap + chipH : 0);
+    let y0 = r.y + (r.h-total)/2;
+    x.font = F(lsz,700); if ("letterSpacing" in x) x.letterSpacing = Math.round(lsz*.14)+"px";
+    x.fillStyle = "#ffffffb8"; x.fillText(lab, tx0, y0 + lsz);
+    if ("letterSpacing" in x) x.letterSpacing = "0px";
+    y0 += lsz*1.15 + gap*1.1;
+    txt(fmt(d.subs), tx0, y0 + nsz, nsz, 900);
+    y0 += nsz;
+    if (chipH) { const chip = "+"+fmt(gain)+" за год"; const csz2 = Math.min(csz, fz(chip, tw-chipH*.95, csz, 500, 11)); x.font = F(csz2,500);
+      const cw = x.measureText(chip).width + chipH*.95;
+      rr(tx0, y0+gap, cw, chipH, chipH/2); x.fillStyle = "#ffffff29"; x.fill();
+      txt(chip, tx0+chipH*.46, y0+gap+chipH*.7, csz2, 500);
+    }
+  }
+  if (R.vid) { const r = R.vid, hz = r.w/r.h > 1.9, tw = hz ? Math.min(r.h*16/9, r.w*.56) : Math.min(r.w, (r.h-150)*16/9), tH = tw*9/16, tx0 = r.x, ty0 = hz ? r.y+(r.h-tH)/2 : r.y;
+    const ta = hz ? {x:tx0+tw+gp,y:ty0,w:r.w-tw-gp,h:tH} : {x:r.x,y:ty0+tH+gp*.8,w:r.w,h:r.h-tH-gp*.8}, im = d.imgs[v.id];
+    x.save(); rr(tx0,ty0,tw,tH,26); x.clip(); if (im) { const s = Math.max(tw/im.width, tH/im.height); x.drawImage(im, tx0+(tw-im.width*s)/2, ty0+(tH-im.height*s)/2, im.width*s, im.height*s); } else { x.fillStyle = "#00000050"; x.fillRect(tx0,ty0,tw,tH); } x.restore();
+    const lb = ps.vid ? "Ролик #"+(ps.vid+1) : "Лучший ролик", ls = Math.max(16, Math.min(26, tH*.07)); x.font = F(ls,700); const lw2 = x.measureText(lb).width+ls*1.2; rr(tx0+14,ty0+14,lw2,ls*1.9,10); x.fillStyle = "#0f0f0f"; x.fill(); txt(lb, tx0+14+ls*.6, ty0+14+ls*1.3, ls, 700);
+    const dr = fdur(v.sec), ds = Math.max(14, Math.min(24, tH*.06)); x.font = F(ds,500); const dw = x.measureText(dr).width+ds; rr(tx0+tw-dw-12,ty0+tH-ds*1.9-12,dw,ds*1.9,8); x.fillStyle = "#000000d0"; x.fill(); txt(dr, tx0+tw-dw/2-12, ty0+tH-ds*.75-12, ds, 500, "#fff", "center");
+    let sz = Math.min(56, ta.h*.3), ln = []; for (; sz > 18; sz -= 2) { x.font = F(sz,700); ln = wrap(v.title, ta.w, 3); if (ln.length*sz*1.18 + sz*1.1 <= ta.h) break; }
+    x.font = F(sz,700); ln = wrap(v.title, ta.w, 3);
+    const thTxt = ln.length*sz*1.18 + sz*.55, ty = ta.y + Math.max(0, (ta.h-thTxt)/2);
+    ln.forEach((l,k) => txt(l, ta.x, ty+sz*1.0+k*sz*1.18, sz, 700));
+    const ms = short(v.views)+" просмотров · "+fd(v.date,{day:"numeric",month:"short",year:"numeric"}); txt(ms, ta.x, ty+sz*1.0+ln.length*sz*1.18+sz*.12, fz(ms, ta.w, sz*.62, 400, 14), 400, "#ffffffcc"); }
+  if (R.st) { const r = R.st, S = [[V.length, plural(V.length,"ролик","ролика","роликов")],[short(views),"просмотров"],[short(tot("likes")),"лайков"],c => 0].slice(0,3).concat([d.csv?.hours ? [short(d.csv.hours),"часов просмотра"] : [short(tot("comments")),"комментариев"]]);
+    const cn = r.w/r.h > 3.2 ? 4 : 2, rw = Math.ceil(4/cn), tw = (r.w-gp*(cn-1))/cn, thh = (r.h-gp*(rw-1))/rw;
+    const pd0 = Math.min(thh*.16,30), vsz = Math.min(...S.map(q => fz(String(q[0]), tw-2*pd0, Math.min(thh*.5,110), 900, 14))), lsz = Math.min(...S.map(q => fz(q[1], tw-2*pd0, Math.min(thh*.2,30), 400, 11)));
+    S.forEach((s,j) => { const X = r.x+(j%cn)*(tw+gp), Y = r.y+Math.floor(j/cn)*(thh+gp), pd = cn === 4 ? Math.min(thh*.13, 24) : Math.min(thh*.16, 30); panel(X,Y,tw,thh, j ? "#00000040" : "#ffffff"); const dk = j ? "#fff" : "#111";
+      if (cn === 4) { const parts = String(s[0]).split(" "), head = parts[0], unit = parts.slice(1).join(" "), uw = tw-2*pd;
+        let ns = fz(head, uw, Math.min(thh*.58, 126), 900, 10), us = unit ? Math.max(12, Math.min(ns*.46, 42)) : 0;
+        const top = Y+pd*.85, bot = Y+thh-pd*.8-lsz*1.3, avail = bot-top, tot = () => ns*1.02+(unit ? us*1.12 : 0);
+        while (ns > 12 && tot() > avail) { ns -= 2; us = unit ? Math.min(us, ns*.46) : 0; }
+        const y0 = top+Math.max(0,(avail-tot())/2);
+        txt(head, X+pd, y0+ns*.82, ns, 900, dk);
+        if (unit) txt(unit, X+pd, y0+ns*.98+us*.9, us, 700, j ? "#ffffffcc" : "#111b");
+      } else txt(String(s[0]), X+pd, Y+thh*.56, vsz, 900, dk);
+      txt(s[1], X+pd, Y+thh-pd*.8, lsz, 400, j ? "#ffffffcc" : "#111b"); }); }
+  if (R.ch) { const r = R.ch; panel(r.x,r.y,r.w,r.h); const pd = Math.min(r.h*.12,30), mx = Math.max(...byM) || 1, bw = (r.w-2*pd)/12, ts = fz("Просмотры по месяцам", r.w-2*pd, Math.min(r.h*.13,30), 500, 12);
+    txt("Просмотры по месяцам", r.x+pd, r.y+pd+ts*.8, ts, 500, "#ffffffcc"); const top0 = r.y+pd+ts*1.5, ls = Math.max(10, Math.min(22, bw*.36)), bot = r.y+r.h-pd-ls*1.4;
+    byM.forEach((m,j) => { const h = Math.max(5, m/mx*(bot-top0)), X = r.x+pd+j*bw; rr(X+bw*.12, bot-h, bw*.76, h, Math.min(8,bw*.2)); x.fillStyle = m == mx ? "#fff" : "#ffffff55"; x.fill(); txt(MON[j], X+bw/2, bot+ls*1.2, ls, 400, "#ffffffb0", "center"); }); }
+  if (R.wd) { const r = R.wd, W8 = topWords(V,8).map(p => p[0]); panel(r.x,r.y,r.w,r.h); const pd = Math.min(r.h*.14,30), ts = Math.min(r.h*.17,28); txt("Слова года", r.x+pd, r.y+pd+ts*.8, ts, 500, "#ffffffcc");
+    let s = Math.min(r.h*.26,40), pl = []; const ar = {x:r.x+pd,y:r.y+pd+ts*1.6,w:r.w-2*pd,h:r.h-2*pd-ts*1.6};
+    for (; s > 12; s -= 2) { x.font = F(s,700); let X = 0, Y = 0; pl = []; W8.forEach(w => { const cw = x.measureText(w).width+s*1.2; if (X+cw > ar.w) { X = 0; Y += s*1.9; } pl.push([w,X,Y,cw]); X += cw+s*.4; }); if (Y+s*1.7 <= ar.h) break; }
+    x.font = F(s,700); pl.forEach(p => { if (p[2]+s*1.7 > ar.h) return; rr(ar.x+p[1],ar.y+p[2],p[3],s*1.7,s*.5); x.fillStyle = "#ffffff30"; x.fill(); txt(p[0], ar.x+p[1]+p[3]/2, ar.y+p[2]+s*1.2, s, 700, "#fff", "center"); }); }
+  if (ps.note) txt(ps.note, P, H-P*.9, fz(ps.note, W-2*P, 40, 500, 16), 500, "#ffffffe6");
+}
+async function blobOf() {
+  const get = () => new Promise(r => $("#pc").toBlob(r));
+  try { return await get(); } catch (e) { cur.imgs = {av:null}; (cur.vids || []).forEach(v => cur.imgs[v.id] = null); await drawPoster(); return get(); }
+}
+
+function home() { io.disconnect(); $("#site").hidden = true; $("#home").hidden = false; scrollTo(0,0); history.pushState({}, "", basePath()); }
+function play(d) {
+  if (!d.vids.length) throw new Error(`В ${YEAR} году у канала нет роликов.`);
+  cur = d; d.imgs = null; render(d); $("#home").hidden = true; $("#site").hidden = false; scrollTo({top:0, behavior:"instant"});
+}
+const svgThumb = (t,k) => { const c = [["#ff0033","#8a0fff"],["#1e3cff","#00c2ff"],["#ff6a00","#ff0066"],["#12b886","#2b6cff"],["#f9a000","#ff3b30"]][k%5];
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="480" cy="100" r="95" fill="#ffffff2e"/><circle cx="560" cy="300" r="60" fill="#0000002e"/><text x="34" y="310" font-family="Arial" font-weight="900" font-size="60" fill="#fff">${t}</text></svg>`); };
+function demoData() {
+  const T = ["Обзор мода на космос","Лучшие шейдеры года","Сборка сервера с нуля","Ресурспак для строителей","Мод на динозавров обзор","Шейдеры на слабый ПК","Сервер с ИИ игроком","Мод хаоса первый запуск","Топ модов года","Строим базу с друзьями"], V = [];
+  for (let k = 0; k < 26; k++) V.push({id:"d"+k, title:T[k%10]+" #"+(k+1), thumb:svgThumb("Ролик "+(k+1),k), date:new Date(YEAR, 0, 3+Math.round(k*13.2)+(k%3), 15+k%5),
+    views:Math.round(900 + ((k*7919)%97)*430*(k%5==0?3:1)), likes:60+(k*53)%400, comments:5+(k*17)%90, sec:240+(k*131)%1500});
+  const series = []; for (let k = 0; k <= 52; k++) series.push([new Date(YEAR,0,1+k*7), Math.round(3500*Math.pow(k/52,1.4))]);
+  return {name:"Демо-канал", handle:"@demo", avatar:"", subs:12400, vids:V, cid:"x",
+    commenters:[{name:"techno_maks",n:41},{name:"lena.video",n:28},{name:"andrei_film",n:24},{name:"pixel_kot",n:19},{name:"margo_edit",n:15}],
+    csv:{views:0, hours:3850, subs:3500}};
+}
+async function run(fn) {
+  $("#err").textContent = ""; $("#ext").hidden = true; const b = $("#go");
+  b.disabled = true; b.textContent = "Загружаю…";
+  try { await fn(); } catch (e) { $("#err").textContent = e.message || "Что-то пошло не так."; }
+  b.disabled = $("#notice").dataset.blocked === "1";
+  b.textContent = b.disabled ? "Обслуживание" : "Показать итоги";
+}
+function applyConfig(c) {
+  const m = c.maintenance || {}, n = $("#notice");
+  if (m.enabled) {
+    n.hidden = false; n.textContent = m.message || "Идёт техническое обслуживание.";
+    n.dataset.blocked = "1"; $("#go").disabled = true; $("#go").textContent = "Обслуживание";
+  } else if (c.notice) { n.hidden = false; n.textContent = c.notice; }
+  window.__disabledSections = new Set(c.disabled_sections || []);
+  if (!c.csv_enabled) { $("#f").disabled = true; $(".drop").style.opacity = ".45"; $("#consent").hidden = true; }
+}
+function routeHandle() {
+  let p; try { p = decodeURIComponent(location.pathname); } catch (e) { p = location.pathname; }
+  const seg = p.split("/").filter(Boolean).pop() || "";
+  if (!seg || seg === "assets" || /\.(html|css|js|png|jpe?g|svg|ico|json|txt|xml|map|webp)$/i.test(seg)) return "";
+  return seg;
+}
+async function saveExtended(d) {
+  if (!files.length || d.private || d._extSaved) return;
+  if (!$("#cok").checked) {
+    $("#ext").hidden = false;
+    $("#ext").textContent = "Файлы разобраны в браузере. Поставь галочку согласия, чтобы сохранить расширенную версию.";
+    return;
+  }
+  const c = {views:0, hours:0, subs:0}, probe = {vids: d.vids.map(v => ({...v})), csv: c};
+  for (const f of files) for (const t of await readAll(f)) { const rows = parseCSV(t.text); if (rows.length > 1) ingest(rows, probe); }
+  const metrics = {};
+  for (const k of ["views", "hours", "subs"]) if (c[k] > 0) metrics[k] = Math.round(c[k]);
+  if (!Object.keys(metrics).length) {
+    $("#ext").hidden = false;
+    $("#ext").textContent = "В файлах не нашлось показателей за 2026 год.";
+    return;
+  }
+  const r = await call("/api/recaps/import", {method: "POST", body: {cid: d.cid, handle: d.handle, metrics, consent: true}});
+  d._extSaved = true;
+  $("#ext").hidden = false;
+  $("#ext").innerHTML = `Расширенная версия: <a href="${esc(r.url)}" target="_blank" rel="noopener">открыть ссылку</a>`;
+  call("/api/events/import", {method: "POST", body: {cid: d.cid, handle: d.handle, success: true, metrics: Object.keys(metrics), missing: []}}).catch(() => {});
+}
+const lb = $("#lb");
+document.querySelectorAll(".shot").forEach(a => {
+  a.tabIndex = 0; a.setAttribute("role", "button");
+  const open = () => { lb.innerHTML = a.innerHTML; lb.classList.add("on"); document.body.style.overflow = "hidden"; };
+  a.onclick = open;
+  a.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+});
+const lbClose = () => { lb.classList.remove("on"); lb.innerHTML = ""; document.body.style.overflow = ""; };
+lb.onclick = lbClose;
+addEventListener("keydown", e => { if (e.key === "Escape" && lb.classList.contains("on")) lbClose(); });
+$("#f").onchange = e => {
+  files = [...e.target.files];
+  $("#fn").textContent = files.length ? files.map(f => f.name).join(", ") : "CSV или ZIP, можно несколько файлов — добавит часы просмотра и подписчиков за год";
+  $("#consent").hidden = !files.length;
+  if (!files.length) { $("#ext").hidden = true; $("#cok").checked = false; }
+};
+$("#cok").onchange = () => { if ($("#cok").checked && cur && !cur.private) run(() => saveExtended(cur)); };
+$("#go").onclick = () => run(async () => {
+  const h = $("#h").value.trim();
+  if (!h) throw new Error("Введи хэндл канала.");
+  const d = await loadRecap(h);
+  d.csv = null;
+  play(d);
+  const path = basePath() + encodeURIComponent(d.handle.replace(/^@/, ""));
+  if (location.pathname !== path) history.pushState({}, "", path);
+  await saveExtended(d);
+});
+$("#demo").onclick = () => run(async () => play(demoData()));
+$("#h").addEventListener("keydown", e => { if (e.key == "Enter") $("#go").click(); });
+(async () => {
+  await call("/api/config").then(applyConfig).catch(() => {});
+  const priv = new URLSearchParams(location.search).get("private");
+  if (priv) {
+    run(async () => {
+      const d = await privateRecap(priv);
+      const n = $("#notice"); n.hidden = false; n.textContent = "Расширенная версия: часы и подписчики из CSV.";
+      play(d);
+    });
+    return;
+  }
+  const h = routeHandle();
+  if (h) {
+    $("#h").value = h;
+    run(async () => play(await openHandle(h)));
+  }
+})();
+</script>
+</body>
+</html>
