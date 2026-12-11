@@ -318,10 +318,16 @@ body::before{display:none}
 .by small{display:block;color:#ffffff8c;font-size:9.5px;margin-top:6px}
 @media(min-width:1000px){.by{position:fixed;right:24px;bottom:24px;width:148px;margin:0}}
 .notice{background:#ff00331f;border:1px solid #ff003355;color:#ffd9df;border-radius:12px;padding:10px 14px;font-size:14px;margin:-18px 0 18px}
-.consent{display:flex;gap:9px;align-items:flex-start;color:#aaa;font-size:13px;line-height:1.35;margin:0 0 12px;cursor:pointer}
-.consent input{accent-color:var(--red);margin-top:2px;flex:none}
 .ext{color:#aaa;font-size:13px;margin:0 0 12px}
 .ext a{color:#3ea6ff}
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:#000000b8;backdrop-filter:blur(6px)}
+.mcard{width:100%;max-width:430px;background:#121212;border:1px solid #3f3f3f;border-radius:20px;padding:24px;box-shadow:0 30px 80px -20px #000}
+.mcard h2{font-size:clamp(22px,5vw,26px);font-weight:900;letter-spacing:-.035em;line-height:1.1;margin-bottom:12px}
+.mcard p{color:#aaa;font-size:14px;line-height:1.45;margin-bottom:14px}
+.mcard #cmErr{color:#ff6b6b;font-size:13px;min-height:18px;margin:0}
+.mact{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mact .pill{flex:1;min-width:130px;height:44px}
+@media(max-width:420px){.mcard{padding:20px}.mact{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -332,7 +338,6 @@ body::before{display:none}
   <p id="notice" class="notice" hidden></p>
   <div class="field"><span>@</span><input id="h" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Хэндл канала"></div>
   <label class="drop"><input type="file" id="f" accept=".csv,.zip" multiple hidden><div class="dt"><b>Добавить данные из Studio</b><small id="fn">CSV или ZIP, можно несколько файлов. Это необязательно, но с файлами статистика получится точнее: добавятся часы просмотра, подписчики и просмотры за год</small></div><span class="acc">Точнее</span></label>
-          <label class="consent" id="consent" hidden><input type="checkbox" id="cok"> <span>Согласен отправить на сервер только общие показатели за год: просмотры, часы просмотра и подписчиков. Сами файлы остаются в браузере.</span></label>
           <p id="ext" class="ext" hidden></p>
           <details class="guide">
     <summary>Как скачать данные из Studio</summary>
@@ -489,6 +494,17 @@ body::before{display:none}
 <div id="site" hidden></div>
 <div class="tip" id="tip"></div>
 <div id="lb" aria-hidden="true"></div>
+<div id="consentModal" class="modal" hidden>
+  <div class="mcard" role="dialog" aria-modal="true" aria-labelledby="cmTitle" aria-describedby="cmText">
+    <h2 id="cmTitle">Расширенная версия</h2>
+    <p id="cmText"></p>
+    <p id="cmErr" role="alert"></p>
+    <div class="mact">
+      <button class="pill red" id="cmYes">Согласиться</button>
+      <button class="pill gray" id="cmNo">Отказаться</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const CFG = window.RECAP_CONFIG || {};
@@ -613,11 +629,11 @@ async function readAll(f) {
 }
 function ingest(rows, d) {
   const h = rows[0].map(x => x.trim().toLowerCase().replace(/^\ufeff/, "")), c0 = h[0], ix = re => h.findIndex(x => re.test(x));
-  const c = d.csv, body = rows.slice(1).filter(r => !/^(total|итого)$/i.test((r[0]||"").trim()));
+  const c = d.csv, body = rows.slice(1).filter(r => !/^(total|итого)/i.test((r[0]||"").trim()));
   const iV = ix(/^(views|просмотры)/);
   const m = new Map(d.vids.map(v => [v.id, v]));
   if (!/content|контент|video|видео|title|назван/.test(c0) && !body.some(r => m.has(r[0].trim()))) return;
-  const iW = ix(/watch time|время просмотра/), iS = ix(/^(subscribers|подписчики)/), tot = rows.slice(1).find(r => /^(total|итого)$/i.test((r[0]||"").trim()));
+  const iW = ix(/watch time|время просмотра/), iS = ix(/^(subscribers|подписчики)/), tot = rows.slice(1).find(r => /^(total|итого)/i.test((r[0]||"").trim()));
   const sum = k => k < 0 ? 0 : tot ? num(tot[k]) : body.reduce((a,r) => a + num(r[k]), 0);
   body.forEach(r => { const v = m.get(r[0].trim()); if (v && iV >= 0) v.views = num(r[iV]); });
   c.views = sum(iV) || c.views; c.hours = sum(iW) || c.hours; c.subs = sum(iS) || c.subs;
@@ -758,6 +774,7 @@ function step(dir) {
 }
 addEventListener("wheel", e => {
   if ($("#site").hidden) return;
+  if (!$("#consentModal").hidden) return;
   const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
   if (!d) return;
   e.preventDefault();
@@ -766,6 +783,7 @@ addEventListener("wheel", e => {
 }, {passive:false});
 addEventListener("keydown", e => {
   if ($("#site").hidden) return;
+  if (!$("#consentModal").hidden) return;
   const t = (document.activeElement || {}).tagName;
   if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
   if (Date.now() < lock) return;
@@ -908,8 +926,7 @@ const FN_DEFAULT = "CSV или ZIP, можно несколько файлов. 
 function resetFiles() {
   files = [];
   const f = $("#f"); if (f) f.value = "";
-  $("#cok").checked = false;
-  $("#consent").hidden = true;
+  if (!$("#consentModal").hidden) closeConsent();
   $("#fn").textContent = FN_DEFAULT;
 }
 
@@ -943,7 +960,8 @@ function applyConfig(c) {
     n.dataset.blocked = "1"; $("#go").disabled = true; $("#go").textContent = "Обслуживание";
   }
   window.__disabledSections = new Set(c.disabled_sections || []);
-  if (!c.csv_enabled) { $("#f").disabled = true; $(".drop").style.opacity = ".45"; $("#consent").hidden = true; }
+  window.__csvEnabled = c.csv_enabled !== false;
+  if (!c.csv_enabled) { $("#f").disabled = true; $(".drop").style.opacity = ".45"; }
 }
 function routeHandle() {
   let p; try { p = decodeURIComponent(location.pathname); } catch (e) { p = location.pathname; }
@@ -951,28 +969,86 @@ function routeHandle() {
   if (!seg || seg === "assets" || /\.(html|css|js|png|jpe?g|svg|ico|json|txt|xml|map|webp)$/i.test(seg)) return "";
   return seg;
 }
-async function saveExtended(d) {
-  if (!files.length || d.private || d._extSaved) return;
-  if (!$("#cok").checked) {
-    $("#ext").hidden = false;
-    $("#ext").textContent = "Файлы разобраны в браузере. Поставь галочку согласия, чтобы сохранить расширенную версию.";
+let pendingExt = null, consentBusy = false, consentMode = "";
+
+function openConsent(d, metrics) {
+  pendingExt = {d, metrics}; consentMode = "ask"; consentBusy = false;
+  $("#cmTitle").textContent = "Расширенная версия";
+  $("#cmText").textContent = "Файлы разобраны в браузере. Согласен отправить на сервер только общие показатели за " + YEAR + " год: просмотры, часы просмотра и подписчиков. Сами файлы остаются у тебя. После этого откроется приватная версия с этими данными.";
+  const y = $("#cmYes"), n = $("#cmNo");
+  y.hidden = false; y.disabled = false; y.textContent = "Согласиться";
+  n.hidden = false; n.disabled = false; n.textContent = "Отказаться";
+  $("#cmErr").textContent = "";
+  $("#consentModal").hidden = false;
+  document.body.style.overflow = "hidden";
+  y.focus();
+}
+function showInfo(title, text) {
+  pendingExt = null; consentMode = "info"; consentBusy = false;
+  $("#cmTitle").textContent = title;
+  $("#cmText").textContent = text;
+  $("#cmErr").textContent = "";
+  const y = $("#cmYes"), n = $("#cmNo");
+  y.hidden = true; y.disabled = false; y.textContent = "Согласиться";
+  n.hidden = false; n.disabled = false; n.textContent = "Понятно";
+  $("#consentModal").hidden = false;
+  document.body.style.overflow = "hidden";
+  n.focus();
+}
+function closeConsent() {
+  $("#consentModal").hidden = true;
+  document.body.style.overflow = "";
+  pendingExt = null; consentBusy = false; consentMode = "";
+}
+function declineExtended() {
+  if (consentBusy) return;
+  resetFiles();
+}
+async function importExtended() {
+  if (!pendingExt || consentBusy) return;
+  const {d, metrics} = pendingExt;
+  consentBusy = true;
+  const y = $("#cmYes"), n = $("#cmNo");
+  y.disabled = n.disabled = true; y.textContent = "Сохраняю…"; $("#cmErr").textContent = "";
+  let r;
+  try {
+    r = await call("/api/recaps/import", {method: "POST", body: {cid: d.cid, handle: d.handle, metrics, consent: true}});
+  } catch (e) {
+    consentBusy = false;
+    y.disabled = n.disabled = false; y.textContent = "Согласиться";
+    $("#cmErr").textContent = e.message || "Не удалось сохранить расширенную версию. Попробуй ещё раз.";
     return;
   }
+  d._extSaved = true;
+  call("/api/events/import", {method: "POST", body: {cid: d.cid, handle: d.handle, success: true, metrics: Object.keys(metrics), missing: []}}).catch(() => {});
+  resetFiles();
+  let rec;
+  try { rec = await privateRecap(r.token); }
+  catch (e) { location.href = r.url; return; }
+  try { play(rec); } catch (e) { location.href = r.url; return; }
+  const nt = $("#notice");
+  nt.hidden = false;
+  nt.textContent = "Расширенная версия: часы и подписчики из CSV.";
+  const path = basePath() + "?private=" + encodeURIComponent(r.token);
+  if (location.pathname + location.search !== path) history.pushState({}, "", path);
+  goTo(2);
+}
+async function saveExtended(d) {
+  if (!files.length || d.private || d._extSaved || window.__csvEnabled === false) return;
   const c = {views:0, hours:0, subs:0}, probe = {vids: d.vids.map(v => ({...v})), csv: c};
-  for (const f of files) for (const t of await readAll(f)) { const rows = parseCSV(t.text); if (rows.length > 1) ingest(rows, probe); }
+  try {
+    for (const f of files) for (const t of await readAll(f)) { const rows = parseCSV(t.text); if (rows.length > 1) ingest(rows, probe); }
+  } catch (e) {
+    showInfo("Не удалось прочитать файлы", "Проверь, что это CSV или ZIP из YouTube Studio, и попробуй ещё раз.");
+    return;
+  }
   const metrics = {};
   for (const k of ["views", "hours", "subs"]) if (c[k] > 0) metrics[k] = Math.round(c[k]);
   if (!Object.keys(metrics).length) {
-    $("#ext").hidden = false;
-    $("#ext").textContent = "В файлах не нашлось показателей за " + YEAR + " год.";
+    showInfo("Не получилось", "В файлах не нашлось показателей за " + YEAR + " год. Расширенная версия не создана.");
     return;
   }
-  const r = await call("/api/recaps/import", {method: "POST", body: {cid: d.cid, handle: d.handle, metrics, consent: true}});
-  d._extSaved = true;
-  resetFiles();
-  $("#ext").hidden = false;
-  $("#ext").innerHTML = `Расширенная версия: <a href="${esc(r.url)}" target="_blank" rel="noopener">открыть ссылку</a>`;
-  call("/api/events/import", {method: "POST", body: {cid: d.cid, handle: d.handle, success: true, metrics: Object.keys(metrics), missing: []}}).catch(() => {});
+  openConsent(d, metrics);
 }
 const lb = $("#lb");
 document.querySelectorAll(".shot").forEach(a => {
@@ -986,11 +1062,15 @@ lb.onclick = lbClose;
 addEventListener("keydown", e => { if (e.key === "Escape" && lb.classList.contains("on")) lbClose(); });
 $("#f").onchange = e => {
   files = [...e.target.files];
-  $("#fn").textContent = files.length ? files.map(f => f.name).join(", ") : "CSV или ZIP, можно несколько файлов. Это необязательно, но с файлами статистика получится точнее: добавятся часы просмотра, подписчики и просмотры за год";
-  $("#consent").hidden = !files.length;
-  if (!files.length) { $("#ext").hidden = true; $("#cok").checked = false; }
+  $("#fn").textContent = files.length ? files.map(f => f.name).join(", ") : FN_DEFAULT;
+  if (!files.length) $("#ext").hidden = true;
 };
-$("#cok").onchange = () => { if ($("#cok").checked && cur && !cur.private) run(() => saveExtended(cur)); };
+$("#cmYes").onclick = () => { if (consentMode === "ask") importExtended(); };
+$("#cmNo").onclick = () => { if (consentMode === "info") closeConsent(); else declineExtended(); };
+addEventListener("keydown", e => {
+  if (e.key !== "Escape" || $("#consentModal").hidden) return;
+  if (consentMode === "info") closeConsent(); else declineExtended();
+});
 $("#go").onclick = () => run(async () => {
   const h = $("#h").value.trim();
   if (!h) throw new Error("Введи хэндл канала.");
